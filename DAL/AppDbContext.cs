@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using DAL.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace DAL
 {
@@ -8,5 +9,9 @@ namespace DAL
             : base(options)
         {
         }
+
+        public DbSet<UserData> UsersData { get; set; }
+        public DbSet<Dictionary> Dictionaries { get; set; }
+        public DbSet<Term> Terms { get; set; }
     }
 }
