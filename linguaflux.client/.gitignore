@@ -7,6 +7,9 @@ dist-ssr/
 *.local
 *.user
 
+# TODO file
+.TODO
+
 # Frontend logs
 logs/
 npm-debug.log*

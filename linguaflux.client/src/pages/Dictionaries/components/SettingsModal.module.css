@@ -1,0 +1,9 @@
+.settingsContainer {
+    display: flex;
+    flex-direction: column;
+}
+
+.deleteBtn {
+    margin-top: 10px;
+    border: none;
+}
