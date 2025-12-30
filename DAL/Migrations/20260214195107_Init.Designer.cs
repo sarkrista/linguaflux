@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DAL.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20251219115414_AddDictionaries")]
-    partial class AddDictionaries
+    [Migration("20260214195107_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -35,7 +35,10 @@ namespace DAL.Migrations
 
                     b.Property<string>("AuthorId")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime2");
 
                     b.Property<bool>("IsPublic")
                         .HasColumnType("bit");
@@ -44,18 +47,48 @@ namespace DAL.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("TargetLanguage")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                    b.Property<int?>("Origin")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Progress")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("TargetLanguage")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Updated")
+                        .HasColumnType("datetime2");
 
                     b.Property<Guid?>("UserDataId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AuthorId");
+
                     b.HasIndex("UserDataId");
 
                     b.ToTable("Dictionaries");
+                });
+
+            modelBuilder.Entity("DAL.Models.Note", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("DictionaryId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("UserId", "DictionaryId");
+
+                    b.HasIndex("DictionaryId")
+                        .IsUnique();
+
+                    b.ToTable("Notes");
                 });
 
             modelBuilder.Entity("DAL.Models.Term", b =>
@@ -76,6 +109,9 @@ namespace DAL.Migrations
                     b.Property<string>("Example")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Translation")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Value")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -85,6 +121,26 @@ namespace DAL.Migrations
                     b.HasIndex("DictionaryId");
 
                     b.ToTable("Terms");
+                });
+
+            modelBuilder.Entity("DAL.Models.User", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("AspNetUsers", (string)null);
                 });
 
             modelBuilder.Entity("DAL.Models.UserData", b =>
@@ -104,22 +160,45 @@ namespace DAL.Migrations
 
             modelBuilder.Entity("DAL.Models.Dictionary", b =>
                 {
+                    b.HasOne("DAL.Models.User", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("DAL.Models.UserData", null)
                         .WithMany("Dictionaries")
                         .HasForeignKey("UserDataId");
+
+                    b.Navigation("Author");
+                });
+
+            modelBuilder.Entity("DAL.Models.Note", b =>
+                {
+                    b.HasOne("DAL.Models.Dictionary", "Dictionary")
+                        .WithOne("Notes")
+                        .HasForeignKey("DAL.Models.Note", "DictionaryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Dictionary");
                 });
 
             modelBuilder.Entity("DAL.Models.Term", b =>
                 {
-                    b.HasOne("DAL.Models.Dictionary", null)
+                    b.HasOne("DAL.Models.Dictionary", "Dictionary")
                         .WithMany("Terms")
                         .HasForeignKey("DictionaryId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Dictionary");
                 });
 
             modelBuilder.Entity("DAL.Models.Dictionary", b =>
                 {
+                    b.Navigation("Notes");
+
                     b.Navigation("Terms");
                 });
 
