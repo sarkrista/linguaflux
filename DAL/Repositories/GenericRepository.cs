@@ -1,4 +1,6 @@
-﻿using DAL.Models;
+﻿using AutoMapper;
+using DAL.Interfaces;
+using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
@@ -8,72 +10,122 @@ namespace DAL.Repositories
     {
         private readonly DbContext _context;
         private readonly DbSet<TEntity> _dbSet;
+        private readonly IMapper _mapper;
 
-        public GenericRepository(DbContext context)
+        public GenericRepository(DbContext context, IMapper mapper)
         {
             _context = context;
             _dbSet = _context.Set<TEntity>();
+            _mapper = mapper;
         }
 
-        public async Task<TEntity?> GetByIdAsync(TKey id)
+        public async Task<TEntity?> GetByIdAsync(
+            TKey id,
+            CancellationToken cancellationToken)
         {
-            return await _dbSet.FindAsync(id);
+            return await _dbSet.FindAsync(id, cancellationToken);
         }
 
-        public async Task<List<TEntity>> GetAllAsync()
+        public async Task<List<TEntity>> GetAllAsync(
+            CancellationToken cancellationToken)
         {
-            return await _dbSet.ToListAsync();
+            return await _dbSet.ToListAsync(cancellationToken);
         }
 
-        public async Task<List<TEntity>> GetFilteredAsync(Expression<Func<TEntity, bool>> predicate)
+        public async Task<List<TEntity>> GetAllAsync(
+            int page, int size,
+            CancellationToken cancellationToken)
         {
-            return await _dbSet.Where(predicate).ToListAsync();
+            return await _dbSet
+                .Skip((page * size) - 1)
+                .Take(size)
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<TEntity?> AddAsync(TEntity entity)
+        public async Task<List<TEntity>> GetFilteredAsync(
+            Expression<Func<TEntity, bool>> predicate,
+            CancellationToken cancellationToken
+            )
         {
-            _dbSet.Add(entity);
-            var affected = await _context.SaveChangesAsync();
-            return affected > 0 ? entity : null;
+            return await _dbSet
+                .Where(predicate)
+                .ToListAsync(cancellationToken);
         }
 
-        public async Task<bool> UpdateAsync(TEntity entity)
+        public async Task<TEntity?> AddAsync(
+            TEntity entity,
+            CancellationToken cancellationToken)
+        {
+            return (await _dbSet.AddAsync(entity, cancellationToken))
+                .Entity;
+        }
+
+        public Task UpdateAsync(TEntity entity)
         {
             _dbSet.Update(entity);
-            var affected = await _context.SaveChangesAsync();
-            return affected > 0;
+            return Task.CompletedTask;
         }
 
-        public async Task<bool> PatchAsync<TDto>(TKey id, TDto dto)
+        public async Task PatchAsync<TDto>(
+            TKey id,
+            JsonPatchDocument<TDto> patchDoc,
+            CancellationToken cancellationToken,
+            params Expression<Func<TEntity, object>>[] includes) where TDto : class
         {
-            var entity = await _dbSet.FindAsync(id);
-            PatchEntity(entity, dto);
+            IQueryable<TEntity> query = _dbSet;
 
-            var affected = await _context.SaveChangesAsync();
-            return affected > 0;
+            foreach (var include in includes)
+            {
+                query = query.Include(include);
+            }
+
+            var entity = await query.FirstOrDefaultAsync(
+                e => EF.Property<object>(e, "Id").Equals(id), cancellationToken);
+
+            if (entity is null) return;
+
+            var dto = _mapper.Map<TDto>(entity);
+
+            patchDoc.ApplyTo(dto);
+
+            if (entity is IUpdateable updateableEntity)
+                updateableEntity.Updated = DateTime.UtcNow;
+
+            _mapper.Map(dto, entity);
         }
 
-        public async Task<bool> DeleteAsync(TKey id)
+        public async Task DeleteAsync(
+            TKey key,
+            CancellationToken cancellationToken)
         {
-            _dbSet.Remove(await _dbSet.FindAsync(id));
-            var affected = await _context.SaveChangesAsync();
-            return affected > 0;
+            var entity = await _dbSet.FindAsync(key, cancellationToken);
+            if (entity is not null)
+                _dbSet.Remove(entity);
         }
 
+        public async Task SaveAsync(CancellationToken cancellationToken)
+        {
+            await _context.SaveChangesAsync(cancellationToken);
+        }
+
+        [Obsolete]
         private void PatchEntity<T1, T2>(T1 entity, T2 dto)
         {
-            var entityType = typeof(UserData);
+            var entityType = entity.GetType();
             var dtoType = dto.GetType();
 
-            var dtoProps = dtoType.GetProperties();
-            foreach (var dtoProp in dtoProps)
+            foreach (var dtoProp in dtoType.GetProperties())
             {
-                var value = dtoProp.GetValue(dto);
-                if (value == null)
-                    continue;
-
                 var entityProp = entityType.GetProperty(dtoProp.Name);
                 if (entityProp == null)
+                    continue;
+
+                var value = dtoProp.GetValue(dto);
+
+                var type = entityProp.PropertyType;
+                var isNullable = !type.IsValueType || Nullable.GetUnderlyingType(type) != null;
+
+                if (value == null && !isNullable)
                     continue;
 
                 entityProp.SetValue(entity, value);

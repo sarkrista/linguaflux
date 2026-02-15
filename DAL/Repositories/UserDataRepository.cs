@@ -1,4 +1,4 @@
-﻿using DAL.DTO.UserData;
+﻿using AutoMapper;
 using DAL.Models;
 
 namespace DAL.Repositories
@@ -7,16 +7,16 @@ namespace DAL.Repositories
     {
         private readonly GenericRepository<UserData, string> _genericRepo;
 
-        public UserDataRepository(AppDbContext db)
+        public UserDataRepository(AppDbContext db, IMapper mapper)
         {
-            _genericRepo = new GenericRepository<UserData, string>(db);
+            _genericRepo = new GenericRepository<UserData, string>(db, mapper);
         }
 
-        public Task<UserData?> GetUserDataAsync(string id) => _genericRepo.GetByIdAsync(id);
-        public Task<List<UserData>> GetAllUserDataAsync() => _genericRepo.GetAllAsync();
-        public Task<UserData?> AddUserDataAsync(UserData userData) => _genericRepo.AddAsync(userData);
-        public Task<bool> UpdateUserDataAsync(UserData userData) => _genericRepo.UpdateAsync(userData);
-        public Task<bool> PatchUserDataAsync(string id, PatchUserDataDto dto) => _genericRepo.PatchAsync(id, dto);
-        public Task<bool> DeleteUserDataAsync(string id) => _genericRepo.DeleteAsync(id);
+        #region Generic repo implementation
+        public async Task<UserData?> AddUserDataAsync(UserData userData, CancellationToken cancellationToken) =>
+            await _genericRepo.AddAsync(userData, cancellationToken);
+        public async Task SaveAsync(CancellationToken cancellationToken) =>
+            await _genericRepo.SaveAsync(cancellationToken);
+        #endregion
     }
 }

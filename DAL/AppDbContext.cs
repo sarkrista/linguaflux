@@ -1,4 +1,5 @@
-﻿using DAL.Models;
+﻿using DAL.Interfaces;
+using DAL.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace DAL
@@ -7,9 +8,49 @@ namespace DAL
     {
         public AppDbContext(DbContextOptions<AppDbContext> options)
             : base(options)
+        { }
+
+        public DbSet<User> Users { get; set; }
+        public DbSet<UserData> UsersData { get; set; }
+        public DbSet<Dictionary> Dictionaries { get; set; }
+        public DbSet<Note> Notes { get; set; }
+        public DbSet<Term> Terms { get; set; }
+
+        public override int SaveChanges()
         {
+            SetUpdated();
+            return base.SaveChanges();
         }
 
-        public DbSet<UserData> UsersData { get; set; }
+        public override Task<int> SaveChangesAsync(CancellationToken ct = default)
+        {
+            SetUpdated();
+            return base.SaveChangesAsync(ct);
+        }
+
+        private void SetUpdated()
+        {
+            var entries = ChangeTracker.Entries<IUpdateable>()
+                .Where(e => e.State == EntityState.Added || e.State == EntityState.Modified);
+
+            foreach (var entry in entries)
+                entry.Entity.Updated = DateTime.UtcNow;
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            // TODO: terms should have unique keys per dictionary
+
+            modelBuilder.Entity<Note>()
+                .HasKey(n => new { n.UserId, n.DictionaryId });
+
+            modelBuilder.Entity<User>(entity =>
+            {
+                entity.HasKey(u => u.Id);
+                entity.ToView("AspNetUsers");
+            });
+
+            base.OnModelCreating(modelBuilder);
+        }
     }
 }
