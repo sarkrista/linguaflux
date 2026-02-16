@@ -1,0 +1,14 @@
+.notesContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    height: 90%;
+}
+
+.notesArea {
+    background-color: var(--bg-color);
+    color: var(--text-color);
+    width: 500px;
+    height: 200px;
+}

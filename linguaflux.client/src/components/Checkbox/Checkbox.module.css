@@ -1,0 +1,11 @@
+.container {
+    display: inline-flex;
+}
+
+.container label {
+    user-select: none;
+}
+
+.container input {
+    accent-color: var(--primary-color);
+}

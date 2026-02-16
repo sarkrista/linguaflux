@@ -47,15 +47,16 @@ export default defineConfig({
     },
     server: {
         proxy: {
-            '^/linguaflux': {
+            '/api': {
                 target,
-                secure: false
+                secure: false,
+                changeOrigin: true
             }
         },
-        port: 63984,
-        https: {
-            key: fs.readFileSync(keyFilePath),
-            cert: fs.readFileSync(certFilePath),
-        }
+        port: 63984
+        // https: {
+        //     key: fs.readFileSync(keyFilePath),
+        //     cert: fs.readFileSync(certFilePath),
+        // }
     }
 })

@@ -1,0 +1,30 @@
+.dictionariesContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    justify-content: baseline;
+    height: auto;
+    align-items: center;
+    flex-wrap: wrap;
+    width: 99vw;
+    gap: 2%;
+}
+
+.pageContainer {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    justify-content: space-between;
+}
+
+/* .headerContainer {
+    display: flex;
+    align-items: center;
+    margin-bottom: 2rem;
+} */
+
+.searchFieldContainer {
+    margin: 0 auto;
+}

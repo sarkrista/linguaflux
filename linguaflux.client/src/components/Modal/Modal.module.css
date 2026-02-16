@@ -1,0 +1,95 @@
+.overlay {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    z-index: 400;
+    backdrop-filter: blur(2px);
+    background-color: rgba(var(--primary-color-rgb), .1);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.overlay.blocked {
+    background-color: rgba(50, 50, 50, .5);
+}
+
+.modalContainer {
+    min-width: 300px;
+    min-height: 100px;
+    z-index: 401;
+    background-color: var(--bg-color);
+    border: 1px solid black;
+    position: relative;
+    padding: 1em;
+    text-align: left;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.title {
+    text-overflow: ellipsis;
+    font-size: 1.1em;
+    margin-left: 10px;
+    color: var(--text-color);
+}
+
+.dirtyTitle::after {
+    content: '*';
+}
+
+.closeBtn {
+    width: 30px;
+    padding: 0;
+    font-size: 0.8em;
+    margin-left: 10px;
+    aspect-ratio: 1/1;
+}
+
+.acceptBtn {
+    background-color: #0f02;
+}
+
+.declineBtn {
+    background-color: #f002;
+}
+
+.controlButtons>button {
+    margin-right: 10px;
+}
+
+.controlButtons {
+    margin-top: 20px;
+    display: flex;
+    justify-content: end;
+}
+
+.icon {
+    display: inline-block;
+    user-select: none;
+}
+
+.loadingIcon {
+    animation: loading 0.6s linear infinite;
+}
+
+.row {
+    display: flex;
+    flex-direction: column;
+    margin: 15px 0;
+}
+
+@keyframes loading {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}

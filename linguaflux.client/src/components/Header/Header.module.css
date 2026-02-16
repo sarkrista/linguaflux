@@ -1,0 +1,70 @@
+header {
+    position: fixed;
+    display: flex;
+    top: 0;
+    align-items: center;
+    justify-content: space-around;
+    z-index: 100;
+    width: 100%;
+    min-height: 75px;
+    background-color: var(--bg-color);
+    box-shadow: 0 1px 10px #aaa;
+}
+
+:global([data-theme='dark']) header {
+    box-shadow: 0 1px 10px #000;
+}
+
+.titleLogo:visited {
+    color: #0000;
+}
+
+.titleLogo {
+    text-decoration: none;
+    color: var(--primary-color);
+    text-shadow: 2px 2px 0 #000;
+    font-size: 3em;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+}
+
+.titleLogo:hover {
+    color: #aaa;
+}
+
+.titleLogo:active {
+    color: #666;
+}
+
+.headerControls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.themeSwitcher,
+.accountContainer {
+    padding: 0;
+    margin: 0 10px;
+    font-size: 1.2em;
+}
+
+.themeSwitcher {
+    width: 50px;
+    aspect-ratio: 1/1;
+    border-radius: 100%;
+    border: 1px solid;
+    border-color: #00f;
+}
+
+.accountContainer {
+    width: 50px;
+    aspect-ratio: 1/1;
+    border-radius: 100%;
+    border: 1px solid var(--primary-color);
+}
+
+:global([data-theme="dark"]) .themeSwitcher {
+    border-color: #ff0;
+}
