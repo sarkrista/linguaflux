@@ -109,10 +109,13 @@ export async function getTerms(dictionaryId: number): Promise<Term[]> {
         method: HTTP_METHOD.GET
     });
 
-    return json ?? [];
+    return (json ?? [])
+        .map(term => ({
+            ...term, renderKey: crypto.randomUUID()
+        }));
 }
 
-export async function patchTerms(dictionaryId: number, termsDtos: SetTermsRequest[]) {
+export async function patchTerms(dictionaryId: number, termsDtos: SetTermsRequest) {
     const json = await request('/dictionaries/' + dictionaryId, true, {
         method: HTTP_METHOD.PATCH,
         body: JSON.stringify(objectToPatchDoc(OperationType.Replace, termsDtos))

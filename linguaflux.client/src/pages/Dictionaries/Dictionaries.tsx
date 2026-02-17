@@ -4,7 +4,7 @@ import DictionaryCard from './components/DictionaryCard';
 import CreateCard from './components/CreateCard';
 import usePageTitle from '@/hooks/usePageTitle';
 import usePopupMessages from '@/hooks/usePopupMessages';
-import dictionariesApi, { count } from '@/api/dictionaries';
+import dictionariesApi from '@/api/dictionaries';
 import { type Dictionary } from '@/types/Dictionary';
 import { PageLoader } from '@/components/PageLoader/PageLoader';
 import { useAuth } from '@/hooks/useAuth';
@@ -82,8 +82,11 @@ const Dictionaries: React.FC = () => {
         };
 
         initPage()
-            .finally(() => {
+            .then(() => {
                 setLoading(false);
+            })
+            .catch((err) => {
+                showError(err, pMsgs);
             });
     }, [currentPage, countOfPages, dictionaries.length]);
 
@@ -109,7 +112,7 @@ const Dictionaries: React.FC = () => {
                                             userName: auth.user?.userName ?? ''
                                         }
                                     }
-                                    termsCount={dictionary.terms?.length ?? 0}
+                                    termsCount={dictionary.countOfTerms}
                                     created={dictionary.created}
                                     updated={dictionary.updated}
                                     isPublic={dictionary.isPublic}

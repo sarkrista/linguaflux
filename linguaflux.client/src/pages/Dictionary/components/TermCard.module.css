@@ -1,0 +1,18 @@
+.termContainer {
+    width: 75%;
+    background-color: #5552;
+    display: flex;
+    flex-direction: column;
+    align-items: end;
+    padding: 2%;
+}
+
+.termContent {
+    width: 100%;
+}
+
+.deleteButton {
+    padding: 1%;
+    background-color: rgba(var(--primary-color-rgb), 0.1);
+    aspect-ratio: 1/1;
+}

@@ -63,7 +63,6 @@ const DictionaryCard: React.FC<DictionaryCardProps> = (props: DictionaryCardProp
     }
 
     const editDictionary = () => {
-        // TODO: terms CRUD
         navigate(`/dictionaries/${props.id}`);
     }
 
@@ -125,7 +124,11 @@ const DictionaryCard: React.FC<DictionaryCardProps> = (props: DictionaryCardProp
                     </div>
                 </div>
             </div>
-            <button className={styles.cardTrainBtn}>Train</button>
+            <button
+                className={styles.cardTrainBtn}
+                onClick={startTraining}>
+                Train
+            </button>
         </div>
     );
 };

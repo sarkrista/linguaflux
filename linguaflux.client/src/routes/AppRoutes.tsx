@@ -1,11 +1,12 @@
 import { Routes, Route } from 'react-router-dom';
-import Auth from '../pages/Auth/Auth';
-import Dictionaries from '../pages/Dictionaries/Dictionaries';
+import RootPage from '@/pages/RootPage';
+import Auth from '@/pages/Auth/Auth';
+import Dictionaries from '@/pages/Dictionaries/Dictionaries';
+import Dictionary from '@/pages/Dictionary/Dictionary';
 import PublicRoute from './PublicRoute';
 import PrivateRoute from './PrivateRoute';
 import { Layout } from '@/components/Layout/Layout';
 import { AuthProvider } from '@/providers/AuthProvider';
-import RootPage from '@/pages/RootPage';
 import '../App.css';
 
 function AppRoutes() {
@@ -26,6 +27,11 @@ function AppRoutes() {
                     <Route element={<PrivateRoute />}>
                         <Route path='/dictionaries' element={
                             <Dictionaries />
+                        } />
+                    </Route>
+                    <Route element={<PrivateRoute />}>
+                        <Route path='/dictionaries/:dictionaryId' element={
+                            <Dictionary />
                         } />
                     </Route>
                 </Routes>

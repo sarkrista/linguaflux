@@ -4,7 +4,7 @@ import { Entry, EntryType } from '@/components/Entry/Entry';
 import usePopupMessages from '@/hooks/usePopupMessages';
 import { useAuth } from '@/hooks/useAuth';
 import { login, me } from '@/api/auth';
-import { PopupStatus } from '@/types/popup';
+import { showError } from '@/utils/errorUtils';
 
 const LoginForm: React.FC = () => {
     const [form, setForm] = useState({
@@ -78,7 +78,7 @@ const LoginForm: React.FC = () => {
                 });
             }
             catch (err) {
-                pMsgs('Login failed: ' + err, PopupStatus.Error);
+                showError(err, pMsgs);
             }
         }
     }

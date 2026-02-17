@@ -13,10 +13,12 @@ export const Languages = {
 export type LanguageCode = keyof typeof Languages;
 
 export interface Term {
+    // id: number;
     value: string;
     example: string;
     definition: string;
     translation: string;
+    renderKey?: string;
 }
 
 export interface Dictionary {
@@ -30,6 +32,7 @@ export interface Dictionary {
     origin: Dictionary | null;
     targetLanguage: LanguageCode | null;
     terms: Term[] | null;
+    countOfTerms: number;
 }
 
 export interface GetDictionaryRequest {
@@ -47,6 +50,7 @@ export interface GetDictionaryResponse {
     origin: number | null;
     targetLanguage: string;
     terms: Term[] | null;
+    countOfTerms: number;
 }
 
 export interface CreateDictionaryRequest {
@@ -64,6 +68,7 @@ export interface CreateDictionaryResponse {
     name: string;
     origin: number | null;
     terms: Term[] | null;
+    countOfTerms: number;
     targetLanguage: string;
     isPublic: boolean;
 }
