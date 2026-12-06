@@ -14,6 +14,10 @@ namespace linguaflux
 
             builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
             builder.Services.AddScoped<LocalStorageService>();
+            builder.Services.AddScoped<PopupService>();
+            builder.Services.AddScoped<ToastService>();
+            builder.Services.AddScoped<ThemeManager>();
+            builder.Services.AddSingleton<TrainerService>();
 
             await builder.Build().RunAsync();
         }

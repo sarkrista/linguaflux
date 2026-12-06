@@ -1,0 +1,112 @@
+@using linguaflux.Services
+@inject ToastService Toasts
+@implements IDisposable
+
+<div class="toast-container">
+    @foreach (var toast in Toasts.Messages)
+    {
+        <div class="toast-item @GetCssClass(toast.Level)" @onclick="() => Toasts.Remove(toast.Id)">
+            <span>@toast.Message</span>
+            <button type="button" class="toast-close">✕</button>
+        </div>
+    }
+</div>
+
+<style>
+    .toast-container {
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        z-index: 2000;
+        max-width: 350px;
+    }
+
+    .toast-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        cursor: pointer;
+        animation: toast-slide-in 0.2s ease-out;
+    }
+
+    .toast-info,
+    .toast-success,
+    .toast-warning,
+    .toast-error {
+        border: 1px solid;
+    }
+
+    .toast-info {
+        border-color: #6314f5;
+    }
+
+    .toast-success {
+        border-color: #7efd15;
+    }
+
+    .toast-warning {
+        border-color: #fffb04;
+    }
+
+    .toast-error {
+        border-color: #ec1313;
+    }
+
+    .toast-close {
+        background: none;
+        border: none;
+        color: inherit;
+        font-size: 1rem;
+        cursor: pointer;
+        opacity: 0.8;
+        padding: 0;
+    }
+
+    .toast-close:hover {
+        opacity: 1;
+    }
+
+    @@keyframes toast-slide-in {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+</style>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Toasts.OnChange += HandleChange;
+    }
+
+    private void HandleChange()
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private string GetCssClass(ToastLevel level) => level switch
+    {
+        ToastLevel.Success => "toast-success",
+        ToastLevel.Error => "toast-error",
+        ToastLevel.Warning => "toast-warning",
+        _ => "toast-info"
+    };
+
+    public void Dispose()
+    {
+        Toasts.OnChange -= HandleChange;
+    }
+}

@@ -1,0 +1,169 @@
+@page "/sync"
+@using linguaflux.Services
+@using linguaflux.Models
+@using System.Text.Json
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@inject LocalStorageService Storage
+@inject ToastService ToastService
+@implements IDisposable
+
+
+@if (isSynchronized)
+{
+    <p>The data's been synchronized successfully</p>
+    <button @onclick="NavigateToHome">Back to Home</button>
+}
+else
+{
+    <h3>LAN Device Sync</h3>
+    <p>
+        Tap Sync on the device you want to send data <strong style="text-decoration: underline;">from</strong>.
+        <br>
+        <strong>
+            Warning: This will overwrite all existing data on the receiving device.
+        </strong>
+    </p>
+    <p>
+        An internet connection is required for the initial handshake; all data transfers stay strictly on your local
+        network.
+    </p>
+
+    @if (isErrorOccurred)
+    {
+        <p style="opacity: 0.75;">
+            Sync failed? You can still transfer your data manually using JSON import/export on the home page.
+        </p>
+    }
+
+    @if (!isConnected)
+    {
+        <button class="btn btn-primary" @onclick="StartHost" disabled="@isGenerating">
+            @(isGenerating ? "Generation..." : "Generate QR code")
+        </button>
+
+        <p class="mt-2" style="@(isErrorOccurred ? "color: #c33;" : "")">@statusText</p>
+
+        <div
+            style="visibility: @(isGenerated ? "visible" : "hidden"); background-color: white; padding: 16px; display: inline-block; border-radius: 12px;">
+            <div id="qrcode"></div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-success">Connection established</div>
+
+        <div class="input-group mb-3">
+            <button class="btn btn-success" @onclick="SyncData">Sync</button>
+        </div>
+    }
+}
+
+@code {
+    private DotNetObjectReference<Sync>? objRef;
+    private bool isConnected = false;
+    private bool isGenerated = false;
+    private bool isGenerating = false;
+    private bool isErrorOccurred = false;
+    private bool isSynchronized = false;
+    private string statusText = "";
+    private string textToSend = "";
+    private List<string> messages = new();
+
+    void NavigateToHome()
+    {
+        Navigation.NavigateTo("/");
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            objRef = DotNetObjectReference.Create(this);
+
+            var uri = new Uri(Navigation.Uri);
+            if (uri.Fragment.StartsWith("#connect="))
+            {
+                var hostId = uri.Fragment.Replace("#connect=", "");
+                statusText = "Connecting...";
+                StateHasChanged();
+
+                await JS.InvokeVoidAsync("peerSync.joinSession", hostId, objRef);
+            }
+        }
+    }
+
+    private async Task StartHost()
+    {
+        try
+        {
+            isErrorOccurred = false;
+            isGenerated = false;
+            isGenerating = true;
+            statusText = "Requesting session ID...";
+
+            var url = await JS.InvokeAsync<string>("peerSync.hostSession", objRef);
+            await JS.InvokeVoidAsync("peerSync.renderQr", "qrcode", url);
+
+            statusText = "Scan the QR:";
+            isGenerated = true;
+        }
+        catch (Exception ex)
+        {
+            isErrorOccurred = true;
+            statusText = $"{ex.Message}";
+        }
+        finally
+        {
+            isGenerating = false;
+        }
+    }
+
+    private async Task SyncData()
+    {
+        await Storage.LoadAsync();
+     
+        string data = JsonSerializer.Serialize(Storage.Data);
+
+        await JS.InvokeVoidAsync("peerSync.sendData", data);
+        
+        ToastService.Success("The data's been synchronized");
+        Navigation.NavigateTo("/");
+    }
+
+    [JSInvokable]
+    public void OnConnected()
+    {
+        isConnected = true;
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public async Task OnDataReceived(string data)
+    {
+        try
+        {
+            var options = new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            };
+
+            Storage.Data = JsonSerializer.Deserialize<AppData>(data, options);
+            await Storage.SaveAsync();
+
+            ToastService.Success("The data's been synchronized");
+            isSynchronized = true;
+
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            statusText = ex.Message;
+        }
+    }
+
+    public void Dispose()
+    {
+        objRef?.Dispose();
+    }
+}

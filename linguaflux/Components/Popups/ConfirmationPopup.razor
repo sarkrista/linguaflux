@@ -1,0 +1,30 @@
+@using linguaflux.Services
+@inject PopupService PopupService
+
+<h4>@Title</h4>
+<p>@Message</p>
+
+<div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+    @if (!String.IsNullOrEmpty(CancelBtnText))
+    {
+        <button class="btn btn-secondary outline" @onclick="() => PopupService.Close(false)">@CancelBtnText</button>
+    }
+    @if (!String.IsNullOrEmpty(ConfirmBtnText))
+    {
+        <button class="btn @(IsConfirmationDanger ? "btn-danger" : "")"
+                @onclick="() => PopupService.Close(true)">@ConfirmBtnText</button>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "Confirm";
+    [Parameter]
+    public string Message { get; set; } = "Are you sure?";
+    [Parameter]
+    public string? ConfirmBtnText { get; set; } = "Confirm";
+    [Parameter]
+    public string? CancelBtnText { get; set; } = "Cancel";
+    [Parameter]
+    public bool IsConfirmationDanger { get; set; } = false;
+}

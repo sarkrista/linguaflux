@@ -1,5 +1,51 @@
 ﻿@page "/not-found"
 @layout MainLayout
+@inject NavigationManager Navigation
 
-<h3>Not Found</h3>
-<p>Sorry, the content you are looking for does not exist.</p>
+<div style="display: flex; justify-content: center; align-items: center; min-height: 75vh; padding: 1rem;">
+    <div class="card"
+         style="max-width: 500px; width: 100%; border-left: 4px solid var(--danger, #ef4444); text-align: left; padding: 2rem;">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <span
+                style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 700;">
+                • Error 404
+            </span>
+        </div>
+
+        <p style="font-size: 2rem; margin: 0 0 0.25rem 0; letter-spacing: -0.02em;">
+            404 — Not Found
+        </p>
+        
+        <p style="color: var(--muted); line-height: 1.5; margin-bottom: 1.5rem;">
+            Looks like the resource <code
+            style="background: var(--bg); padding: 0.15rem 0.4rem; border-radius: 4px; border: 1px solid var(--border);">@GetRelativePath()</code>
+            doesn't exist in the domain.
+        </p>
+
+        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
+            <a href="/" class="btn btn-primary" style="text-decoration: none; flex: 1; text-align: center;">
+                ← Back to Dictionaries
+            </a>
+            <button type="button" class="btn" @onclick="GoBack" style="margin: 0;">
+                Undo
+            </button>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
+
+    private string GetRelativePath()
+    {
+        var uri = new Uri(Navigation.Uri);
+        return uri.AbsolutePath;
+    }
+
+    private async Task GoBack()
+    {
+        await JS.InvokeVoidAsync("history.back");
+    }
+}

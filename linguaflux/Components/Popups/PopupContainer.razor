@@ -1,0 +1,63 @@
+@using linguaflux.Services
+@inject PopupService PopupService
+@implements IDisposable
+
+@if (_content != null)
+{
+    <div class="popup-backdrop" @onclick="CloseOnBackdrop">
+        <div class="popup-window" @onclick:stopPropagation="true">
+            @_content
+        </div>
+    </div>
+}
+
+<style>
+    .popup-backdrop {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(0, 0, 0, 0.75);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+    }
+
+    .popup-window {
+        border: 0.1rem solid #ff004f;
+        background-color: var(--pico-background-color);
+        padding: 24px;
+        border-radius: 8px;
+        min-width: 320px;
+        max-width: 90%;
+        max-height: 90%;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+    }
+</style>
+
+@code {
+    private RenderFragment? _content;
+
+    protected override void OnInitialized()
+    {
+        PopupService.OnShow += HandleShow;
+    }
+
+    private void HandleShow(RenderFragment? content)
+    {
+        _content = content;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void CloseOnBackdrop()
+    {
+        PopupService.Close(null);
+    }
+
+    public void Dispose()
+    {
+        PopupService.OnShow -= HandleShow;
+    }
+}

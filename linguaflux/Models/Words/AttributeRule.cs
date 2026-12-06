@@ -1,9 +1,9 @@
-namespace linguaflux.Models.Words;
+namespace linguaflux.Models.Terms;
 
 public class AttributeRule
 {
-    public string Name { get; set; }
     public bool IsTestable { get; set; }
-    public bool ShowOnFront { get; set; }
+    public string Name { get; set; }
     public List<string>? Options { get; set; }
+    public bool ShowOnFront { get; set; }
 }

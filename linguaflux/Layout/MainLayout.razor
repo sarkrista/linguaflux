@@ -1,16 +1,33 @@
-﻿@inherits LayoutComponentBase
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+﻿@using linguaflux.Components.Common
+@using linguaflux.Components.Popups
+@using linguaflux.Components.Toasts
+@using linguaflux.Services
+@inject ThemeManager ThemeManager
+@inherits LayoutComponentBase
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+<header class="container" style="max-width: 680px; padding-bottom: 0;">
+    <nav style="align-items: center;">
+        <a href="/" class="contrast" id="logo-link">
+            <strong>linguaflux</strong>
+        </a>
+        <ThemeToggle />
+    </nav>
+    <hr style="margin-top: 0.5rem; margin-bottom: 1.5rem;" />
+</header>
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
-</div>
+<main class="container" style="max-width: 1080px; padding-top: 0;">
+    @Body
+</main>
+
+<PopupContainer />
+<ToastContainer />
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await ThemeManager.InitializeAsync();
+        }
+    }
+}

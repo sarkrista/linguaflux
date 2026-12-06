@@ -1,0 +1,27 @@
+@using linguaflux.Services
+@inject PopupService PopupService
+
+<h4>@Title</h4>
+@if (ChildContent is not null)
+{
+    <div class="popup-content">
+        @ChildContent
+    </div>
+}
+else
+{
+    <p>@Message</p>
+}
+
+<div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+    <button class="btn" @onclick="() => PopupService.Close()">Got It</button>
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = "Alert";
+    [Parameter]
+    public string Message { get; set; } = "Sample Text";
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

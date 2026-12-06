@@ -1,0 +1,203 @@
+@* Dictionaries (home & sharing & installation popup button), Dictionary (terms & dictionary settings), Practice *@
+
+@page "/"
+@using linguaflux.Models.Terms
+@using linguaflux.Models
+@using linguaflux.Services
+@using linguaflux.Components.Popups
+@using System.Text.Json
+@using System.Text
+@inject IJSRuntime JS
+@inject LocalStorageService Storage
+@inject NavigationManager Navigation
+@inject PopupService PopupService
+@inject ToastService ToastService
+
+
+<main class="container" style="max-width: 680px;">
+    <div
+        style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h2 style="margin: 0; font-size: 0.85rem; opacity: 0.75;">MY DICTIONARIES</h2>
+        
+        <div role="group" style="margin: 0; width: auto;">
+            <button @onclick="ExportJson" class="outline secondary"
+                    style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Export JSON</button>
+            <button @onclick="ImportJson" class="outline secondary"
+                    style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Import JSON</button>
+            <a href="/sync" class="outline" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Sync</a>
+
+            <InputFile @ref="fileInput" OnChange="HandleFileSelected" accept=".json" style="display: none;" />
+        </div>
+    </div>
+
+    @if (!Storage.Data.Dictionaries.Any())
+    {
+        <article style="text-align: center; color: var(--pico-muted-color);">
+            <p style="margin: 0;">You have no dictionaries yet.</p>
+        </article>
+    }
+    else
+    {
+        @foreach (var dictionary in Storage.Data.Dictionaries)
+        {
+            var cards = Storage.Data.Cards.Where(c => c.DictionaryId == dictionary.Id).ToList();
+            var mastered = cards.Count(c => c.Status is CardStatus.Mastered or CardStatus.Archived);
+
+            <article>
+                <header>
+                    <div>
+                        <strong>@dictionary.Name</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong style="font-size: 1.15rem;">
+                                @dictionary.TargetLang.ToUpper() → @dictionary.BridgeLang.ToUpper()
+                            </strong>
+                            <small style="color: var(--pico-muted-color); margin-left: 0.4rem;">
+                                (@dictionary.NativeLang)
+                            </small>
+                        </div>
+                    
+                        <small style="font-weight: 600; color: var(--pico-primary);">
+                            @mastered / @cards.Count
+                        </small>
+                    </div>
+                </header>
+
+                <progress value="@mastered" max="@(cards.Count == 0 ? 1 : cards.Count)" style="margin-bottom: 0;"></progress>
+
+                <footer style="display: flex; gap: 0.5rem; justify-content: space-between; align-items: center;">
+                    <a href="/practice/@dictionary.Id" role="button" style="flex: 1;">
+                        Practice
+                    </a>
+                    
+                    <a href="/dictionary/@dictionary.Id" role="button" class="outline secondary">
+                        Edit
+                    </a>
+                    <button @onclick="() => OpenDeleteDictionaryPopup(dictionary)" class="outline contrast">
+                        Delete
+                    </button>
+                </footer>
+            </article>
+        }
+    }
+
+    <button class="outline" style="width: 100%; border-style: dashed; margin-bottom: 20px;"
+            @onclick="OpenAddDictionaryPopup">
+        + Add Dictionary
+    </button>
+</main>
+
+@code {
+    private async Task OpenAddDictionaryPopup()
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            { nameof(ConfirmationPopup.Title), "New Dictionary" },
+            { nameof(ConfirmationPopup.Message), "Create new dictionary?" },
+            { nameof(ConfirmationPopup.ConfirmBtnText), "OK" }
+        };
+
+        bool isConfirmed = await PopupService.ShowAsync<ConfirmationPopup, bool>(parameters);
+
+        if (!isConfirmed)
+            return;
+
+        CreateDictionary();
+    }
+
+    private async Task OpenDeleteDictionaryPopup(Models.Dictionary dictionary)
+    {
+        var parameters = new Dictionary<string, object>
+        {
+            { nameof(ConfirmationPopup.Title), "Delete Dictionary" },
+            { nameof(ConfirmationPopup.Message), "Delete " + dictionary.Name + "?" },
+            { nameof(ConfirmationPopup.ConfirmBtnText), "Delete" },
+            { nameof(ConfirmationPopup.IsConfirmationDanger), true }
+        };
+
+        bool isConfirmed = await PopupService.ShowAsync<ConfirmationPopup, bool>(parameters);
+
+        if (!isConfirmed)
+            return;
+
+        DeleteDictionary(dictionary);
+    }
+
+    async Task ExportJson()
+    {
+        var json = JsonSerializer.Serialize(Storage.Data, new JsonSerializerOptions
+        {
+            WriteIndented = true
+        });
+
+        var bytes = Encoding.UTF8.GetBytes(json);
+        using var stream = new MemoryStream(bytes);
+        using var streamRef = new DotNetStreamReference(stream);
+
+        string fileName = "linguaflux.json";
+        await JS.InvokeVoidAsync("downloadFileFromStream", fileName, streamRef);
+    }
+
+    private InputFile? fileInput;
+
+    private async Task ImportJson()
+    {
+        if (fileInput?.Element != null)
+        {
+            await JS.InvokeVoidAsync("triggerFileInput", fileInput.Element);
+        }
+    }
+
+    private async Task HandleFileSelected(InputFileChangeEventArgs e)
+    {
+        var file = e.File;
+        if (file == null)
+            return;
+
+        try
+        {
+            long maxFileSize = 1024 * 1024 * 5;
+            
+            using var stream = file.OpenReadStream(maxFileSize);
+            using var reader = new StreamReader(stream);
+            var json = await reader.ReadToEndAsync();
+
+            var loadedData = JsonSerializer.Deserialize<AppData>(json);
+            
+            if (loadedData == null)
+                return;
+              
+            Storage.Data = loadedData;
+            await Storage.SaveAsync();
+            ToastService.Info("Imported " + file.Name);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Import JSON failed: {ex.Message}");
+        }
+    }
+
+    async Task DeleteDictionary(Models.Dictionary dictionary)
+    {
+        Storage.Data.Dictionaries.Remove(dictionary);
+        Storage.Data.Cards.RemoveAll(c => c.DictionaryId == dictionary.Id);
+
+        await Storage.SaveAsync();
+
+        ToastService.Info("Dictionary deleted");
+    }
+
+    async Task CreateDictionary()
+    {
+        var dictionary = new Models.Dictionary { TargetLang = "?", BridgeLang = "?", NativeLang = "?" };
+        Storage.Data.Dictionaries.Add(dictionary);
+        await Storage.SaveAsync();
+        Navigation.NavigateTo("/dictionary/" + dictionary.Id);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Storage.LoadAsync();
+    }
+}

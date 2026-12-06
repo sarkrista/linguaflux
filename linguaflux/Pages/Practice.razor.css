@@ -1,0 +1,85 @@
+.practice-container {
+	max-width: 520px;
+	margin: 0 auto;
+	min-height: min(80vh, 1000px);
+	display: flex;
+	flex-direction: column;
+	gap: 0.85rem;
+	padding: 0.5rem;
+}
+
+.practice-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	color: var(--muted);
+	font-size: 0.85rem;
+	padding: 0.35rem 0.65rem;
+	background: var(--card-bg, rgba(255, 255, 255, 0.03));
+	border-radius: 10px;
+}
+
+.practice-card {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	padding: 1.25rem;
+	border-radius: 16px;
+	margin: 0;
+	box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.mode-badge {
+	background: rgba(255, 255, 255, 0.08);
+	padding: 0.2rem 0.6rem;
+	border-radius: 6px;
+	font-weight: 600;
+	letter-spacing: 0.02em;
+}
+
+.gate-badge {
+	font-size: 0.75rem;
+	padding: 0.15rem 0.5rem;
+	border-radius: 6px;
+	background: rgba(59, 130, 246, 0.12);
+	color: #60a5fa;
+}
+
+.free-practice-banner {
+	font-size: 0.78rem;
+	text-align: center;
+	color: #a78bfa;
+	background: rgba(139, 92, 246, 0.1);
+	border: 1px solid rgba(139, 92, 246, 0.25);
+	padding: 0.3rem 0.6rem;
+	border-radius: 8px;
+}
+
+.attr-test-box {
+	background: rgba(255, 255, 255, 0.03);
+	border: 1px solid var(--border);
+	border-radius: 10px;
+	padding: 0.65rem;
+	margin-bottom: 0.5rem;
+	text-align: left;
+}
+
+.attr-options-grid {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem;
+	margin-top: 0.35rem;
+}
+
+.options-grid-2 {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 0.6rem;
+}
+
+@media (max-width: 400px) {
+	.options-grid-2 {
+		grid-template-columns: 1fr;
+	}
+}

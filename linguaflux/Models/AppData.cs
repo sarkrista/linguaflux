@@ -1,9 +1,9 @@
-using linguaflux.Models.Words;
+using linguaflux.Models.Terms;
 
 namespace linguaflux.Models;
 
 public class AppData
 {
-    public List<LanguagePair> Pairs { get; set; } = new();
-    public List<WordCard> Cards { get; set; } = new();
+    public List<TermCard> Cards { get; set; } = new();
+    public List<Dictionary> Dictionaries { get; set; } = new();
 }

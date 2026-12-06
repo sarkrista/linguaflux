@@ -1,0 +1,190 @@
+@page "/dictionary/{DictionaryId:guid}"
+@using linguaflux.Components.Popups
+@using linguaflux.Models
+@using linguaflux.Models.Terms
+@using linguaflux.Services
+@inject LocalStorageService Storage
+@inject PopupService PopupService
+@inject ToastService ToastService
+
+@if (dictionary != null)
+{
+    <div class="dict-page">
+
+        <!-- BLOCK 1: GENERAL SETTINGS & IMPORT -->
+        <div class="card dict-section" style="border-left: 4px solid #6314f5;">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow">Dictionary</span>
+                    <h3 class="section-title">General Settings</h3>
+                </div>
+                <button type="button" class="btn" @onclick="() => showImport = !showImport">
+                    @(showImport ? "✕ Close Import" : "+ Import JSON")
+                </button>
+            </div>
+
+            @* <div class="settings-grid" style="display: block; flex-direction: column; align-items: flex-start;"> *@
+            <div class="settings-grid" style="display: block;">
+                <label class="field-group field-name">
+                    <span>Name</span>
+                    <input class="input" style="font-weight: 600; width: 50%;" @bind="dictionary.Name"
+                           @bind:after="SaveChanges" placeholder="Dictionary name" />
+                </label>
+
+                <div class="lang-pair" style="align-items: center;">
+                    <label class="field-group">
+                        <span>Target Language</span>
+                        <input class="input" style="font-weight: 600;" @bind="dictionary.TargetLang"
+                               @bind:after="SaveChanges" placeholder="e.g. FR" />
+                    </label>
+
+                    <span class="lang-arrow">→</span>
+
+                    <label class="field-group">
+                        <span>Bridge Language</span>
+                        <input class="input" style="font-weight: 600;" @bind="dictionary.BridgeLang"
+                               @bind:after="SaveChanges" placeholder="e.g. DE" />
+                    </label>
+
+                    <span class="lang-arrow">→</span>
+
+                    <label class="field-group">
+                        <span>Native Language</span>
+                        <input class="input" style="font-weight: 600;" @bind="dictionary.NativeLang"
+                               @bind:after="SaveChanges" placeholder="e.g. EN" />
+                    </label>
+                </div>
+            </div>
+
+            @if (showImport)
+            {
+                <div class="import-box">
+                    <div class="import-header">
+                        <span class="import-hint">Paste a JSON array of terms below:</span>
+                        <button type="button" class="btn btn-sm" @onclick="OpenSchemaTipPopup" title="View JSON example">
+                            ?
+                        </button>
+                    </div>
+
+                    <textarea class="input import-textarea" rows="6" @bind="jsonInput" placeholder='[{...}]'></textarea>
+
+                    <div class="import-actions">
+                        <button type="button" class="btn btn-success" @onclick="ImportJson">
+                            Load Terms
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- BLOCK 2: ATTRIBUTE RULES -->
+        <div class="card dict-section" style="border-left: 4px solid #fffb04;">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow">Schema</span>
+                    <h3 class="section-title">Language Attributes</h3>
+                </div>
+            </div>
+
+            @if (dictionary.AttributeRules.Any())
+            {
+                <div class="attr-chips">
+                    @foreach (var rule in dictionary.AttributeRules)
+                    {
+                        <div class="attr-chip">
+                            <input class="input attr-chip-input" @bind="rule.Name" @bind:after="SaveChanges" />
+                            <button type="button" class="btn btn-sm" title="Toggle whether this attribute is quizzed in tests"
+                                    @onclick="() => ToggleRuleTestable(rule)">
+                                @(rule.IsTestable ? "Test" : "Info")
+                            </button>
+                            <button type="button" class="btn btn-danger btn-sm"
+                                    @onclick="() => RemoveAttributeRule(rule)">✕</button>
+                        </div>
+                    }
+                </div>
+            }
+
+            <div class="add-attr-bar" style="display: flex; flex-direction: column; align-items: flex-start;">
+                <div style="display: flex; gap: 20px;">
+                    <input class="input add-attr-input" style="width: 50%;" @bind="newAttrName"
+                           placeholder="New attribute (e.g. Gender)" />
+                    <label class="checkbox-label" style="align-items: center;">
+                        <input type="checkbox" @bind="newAttrTestable" />
+                        <span>Use in tests</span>
+                    </label>
+                </div>
+                <button type="button" class="btn btn-primary" @onclick="AddAttributeRule">+ Add Attribute</button>
+            </div>
+        </div>
+
+        <!-- BLOCK 3: TERMS TABLE -->
+        <div class="card dict-section" style="border-left: 4px solid #7efd15;">
+            <div class="section-header">
+                <div>
+                    <span class="section-eyebrow">Vocabulary (@dictionaryTerms.Count)</span>
+                    <h3 class="section-title">Terms</h3>
+                </div>
+                <button type="button" class="btn btn-primary" @onclick="AddNewTerm">+ Add Term</button>
+            </div>
+
+            <div class="table-scroll">
+                <table class="terms-table">
+                    <thead>
+                        <tr>
+                            <th>Target (@dictionary.TargetLang)</th>
+                            <th>Bridge (@dictionary.BridgeLang)</th>
+                            <th>Native</th>
+                            @foreach (var rule in dictionary.AttributeRules)
+                            {
+                                <th class="attr-col">@rule.Name</th>
+                            }
+                            <th>Score</th>
+                            <th style="width: 44px;"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var card in dictionaryTerms)
+                        {
+                            <tr>
+                                <td>
+                                    <input class="input cell-input" style="font-weight: 600;" @bind="card.Target"
+                                           @bind:after="SaveChanges" placeholder="Target" />
+                                </td>
+                                <td>
+                                    <input class="input cell-input" @bind="card.Bridge" @bind:after="SaveChanges"
+                                           placeholder="Bridge" />
+                                </td>
+                                <td>
+                                    <input class="input cell-input" style="color: var(--muted);" @bind="card.Native"
+                                           @bind:after="SaveChanges" placeholder="Native" />
+                                </td>
+                                @foreach (var rule in dictionary.AttributeRules)
+                                {
+                                    <td class="attr-col">
+                                        <input class="input cell-input cell-input-sm" value="@GetAttr(card, rule.Name)"
+                                               @onchange="(e) => SetAttribute(card, rule.Name, e.Value?.ToString())" />
+                                    </td>
+                                }
+                                <td class="score-cell">
+                                    <span>@card.Score% (@card.Status)</span>
+                                    <progress value="@card.Score" max="100"></progress>
+                                </td>
+                                <td style="text-align: right;">
+                                    <button type="button" class="btn btn-danger btn-sm outline"
+                                            @onclick="() => DeleteCard(card)">✕</button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (dictionaryTerms.Count > 5)
+            {
+                <div style="margin-top: 1rem; display: flex; justify-content: flex-end;">
+                    <button type="button" class="btn btn-primary" @onclick="AddNewTerm">+ Add Term</button>
+                </div>
+            }
+        </div>
+    </div>
+}

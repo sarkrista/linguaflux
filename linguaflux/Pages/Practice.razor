@@ -1,0 +1,265 @@
+@page "/practice/{DictionaryId:guid}"
+@using linguaflux.Services
+@using linguaflux.Models.Terms
+@inject LocalStorageService Storage
+@inject TrainerService Trainer
+
+<div class="practice-container">
+    <div class="practice-header">
+        <a href="/" style="color: var(--muted); text-decoration: none; font-weight: 500;">← Exit</a>
+        <span>Mastered: <b style="color: var(--text);">@MasteredCount / @TotalCount</b></span>
+        <span>Session: <b style="color: var(--success);">+@sessionCount</b></span>
+    </div>
+
+    @if (currentCard != null && currentDictionary != null)
+    {
+        @if (isFreePracticeMode)
+        {
+            <div class="free-practice-banner">
+                ♾️ Endless Review Mode (all terms reached 100% / archived)
+            </div>
+        }
+
+        <div class="card practice-card">
+            <div style="width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; color: var(--muted); gap: 0.5rem;">
+                <span class="mode-badge">@GetModeLabel()</span>
+                <span class="gate-badge">@GetTimeGateStatus(currentCard)</span>
+                <span>Score: <b style="color: var(--text);">@currentCard.Score%</b></span>
+            </div>
+
+            <div style="margin: auto 0; width: 100%; text-align: center; padding: 1rem 0;">                
+                @foreach (var rule in currentDictionary.AttributeRules.Where(r => r.ShowOnFront && !r.IsTestable))
+                {
+                    if (currentCard.Attributes.TryGetValue(rule.Name, out var val) && !string.IsNullOrWhiteSpace(val) && !rule.Name.StartsWith("__"))
+                    {
+                        <div style="font-family: monospace; color: var(--muted); font-size: 0.9rem; margin-bottom: 0.25rem;">
+                            @rule.Name: @val
+                        </div>
+                    }
+                }
+
+                <h1 style="font-size: clamp(1.6rem, 5vw, 2.2rem); margin: 0.5rem 0; line-height: 1.2;">
+                    @currentCard.Bridge
+                </h1>
+
+                <div style="margin-top: 1rem;">
+                    @if (hintLevel == 0)
+                    {
+                        <button class="btn btn-secondary" style="font-size: 0.85rem; padding: 0.4rem 0.85rem; border-radius: 20px;"
+                                @onclick="ShowNextHint">
+                            💡 Hint (@(string.IsNullOrWhiteSpace(currentCard.Definition) ? "Native" : "Bridge"))
+                        </button>
+                    }
+                    else
+                    {
+                        @if (!string.IsNullOrWhiteSpace(currentCard.Definition))
+                        {
+                            <p style="color: var(--muted); font-size: 0.95rem; font-style: italic; margin: 0.4rem auto; max-width: 90%;">
+                                «@currentCard.Definition»
+                            </p>
+                        }
+                        
+                        @if (hintLevel >= 2 || string.IsNullOrWhiteSpace(currentCard.Definition))
+                        {
+                            <div style="display: inline-block; background: rgba(255, 193, 7, 0.12); border: 1px solid var(--warning); color: var(--warning); padding: 0.25rem 0.75rem; border-radius: 8px; font-weight: 600; font-size: 0.95rem; margin-top: 0.35rem;">
+                                🛟 @currentCard.Native
+                            </div>
+                        }
+                        else
+                        {
+                            <button class="btn btn-secondary" style="font-size: 0.8rem; padding: 0.3rem 0.7rem; margin-top: 0.35rem; border-color: var(--warning); color: var(--warning);"
+                                    @onclick="() => hintLevel = 2">
+                                🛟 Show Native (Resets time gate)
+                            </button>
+                        }
+                    }
+                </div>
+
+                @if (isRevealed)
+                {
+                    <hr style="border-color: var(--border); margin: 1.25rem 0;" />
+                    
+                    <div style="color: @(lastTermCorrect ? "var(--success)" : "var(--danger)"); font-weight: 700; font-size: 1.05rem; margin-bottom: 0.5rem;">
+                        @feedbackMessage
+                    </div>
+
+                    <h2 style="font-size: 1.65rem; margin-bottom: 0.25rem; color: var(--text);">@currentCard.Target</h2>
+                    <div style="color: var(--muted); font-size: 0.95rem; margin-bottom: 0.75rem;">
+                        @currentCard.Bridge <span style="opacity: 0.5;">•</span> <span style="color: var(--warning);">@currentCard.Native</span>
+                    </div>
+
+                    @if (currentCard.Attributes.Any(a => !a.Key.StartsWith("__")))
+                    {
+                        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem; margin-top: 0.5rem;">
+                            @foreach (var attr in currentCard.Attributes.Where(a => !a.Key.StartsWith("__") && !string.IsNullOrWhiteSpace(a.Value)))
+                            {
+                                <span style="font-size: 0.8rem; background: rgba(255,255,255,0.06); padding: 0.2rem 0.6rem; border-radius: 6px; color: var(--muted);">
+                                    @attr.Key: <b style="color: var(--text);">@attr.Value</b>
+                                </span>
+                            }
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(currentCard.Note))
+                    {
+                        <div style="margin-top: 0.75rem; font-size: 0.85rem; color: var(--warning); background: rgba(255,193,7,0.08); padding: 0.5rem; border-radius: 8px;">
+                            📝 @currentCard.Note
+                        </div>
+                    }
+                }
+            </div>
+
+            <div style="width: 100%;">
+                @if (!isRevealed)
+                {
+                    @if (mode != PracticeMode.SelfGrade)
+                    {
+                        @foreach (var rule in GetActiveTestableRules())
+                        {
+                            <div class="attr-test-box">
+                                <div style="font-size: 0.8rem; color: var(--muted); font-weight: 600;">
+                                    @rule.Name:
+                                </div>
+                                @if (rule.Options != null && rule.Options.Any())
+                                {
+                                    <div class="attr-options-grid">
+                                        @foreach (var opt in rule.Options)
+                                        {
+                                            var isSelected = selectedAttributes.TryGetValue(rule.Name, out var sel) && sel == opt;
+                                            <button type="button"
+                                                    class="btn @(isSelected ? "" : "btn-secondary")"
+                                                    style="flex: 1; min-width: 60px; padding: 0.45rem 0.6rem; font-size: 0.9rem;"
+                                                    @onclick="() => selectedAttributes[rule.Name] = opt">
+                                                @opt
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <input class="input"
+                                           style="margin-top: 0.35rem; padding: 0.5rem 0.75rem; font-size: 0.95rem;"
+                                           value="@GetAttributeInput(rule.Name)"
+                                           @oninput="e => selectedAttributes[rule.Name] = e.Value?.ToString() ?? string.Empty"
+                                           placeholder="Enter @rule.Name.ToLowerInvariant()..." />
+                                }
+                            </div>
+                        }
+                    }
+
+                    @if (mode == PracticeMode.Scrambled)
+                    {
+                        <div class="options-grid-2">
+                            @foreach (var opt in scrambledOptions)
+                            {
+                                <button class="btn btn-secondary"
+                                        style="padding: 0.9rem; font-family: monospace; font-size: 1.05rem; letter-spacing: 0.05em;"
+                                        disabled="@(!AreAllTestableAttributesFilled())"
+                                        @onclick="() => SubmitScrambled(opt)">
+                                    @opt
+                                </button>
+                            }
+                        </div>
+                    }
+                    else if (mode == PracticeMode.SelfGrade)
+                    {
+                        <button class="btn btn-full" style="padding: 1rem; font-weight: 600;" @onclick="RevealForSelfGrade">
+                            Remembered — check myself
+                        </button>
+                    }
+                    else if (mode == PracticeMode.ManualInput)
+                    {
+                        <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+                            <input class="input"
+                                   style="padding: 0.85rem; font-size: 1.05rem;"
+                                   @bind="manualInput"
+                                   @bind:event="oninput"
+                                   @onkeyup="HandleEnter"
+                                   placeholder="Type in @currentDictionary.TargetLang..." />
+                            <button class="btn btn-full"
+                                    style="padding: 0.95rem; font-weight: 600;"
+                                    disabled="@(string.IsNullOrWhiteSpace(manualInput) || !AreAllTestableAttributesFilled())"
+                                    @onclick="SubmitManual">
+                                Check
+                            </button>
+                        </div>
+                    }
+                    else if (mode == PracticeMode.LetterCheck)
+                    {
+                        <div class="options-grid-2">
+                            @foreach (var choice in multipleChoiceOptions)
+                            {
+                                <button class="btn btn-secondary"
+                                        style="padding: 0.9rem; font-size: 1rem;"
+                                        disabled="@(!AreAllTestableAttributesFilled())"
+                                        @onclick="() => SubmitMultipleChoice(choice)">
+                                    @choice
+                                </button>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    @if (mode == PracticeMode.SelfGrade)
+                    {
+                        <div style="display: flex; gap: 0.75rem;">
+                            <button class="btn btn-danger btn-full" style="padding: 1rem; font-weight: 600;"
+                                    @onclick="() => CompleteSelfGrade(false)">
+                                Didn't know
+                            </button>
+                            <button class="btn btn-success btn-full" style="padding: 1rem; font-weight: 600;"
+                                    @onclick="() => CompleteSelfGrade(true)">
+                                Knew
+                            </button>
+                        </div>
+                    }
+                    else
+                    {
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <button class="btn btn-full" style="padding: 1rem; font-weight: 600;" @onclick="LoadNextCard">
+                                Next →
+                            </button>
+
+                            @if (currentCard.Status == CardStatus.Mastered && lastTermCorrect)
+                            {
+                                <button class="btn btn-secondary btn-full" style="padding: 0.6rem; font-size: 0.85rem;"
+                                        @onclick="ArchiveCurrentCard">
+                                    📦 Send to archive
+                                </button>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
+    else if (!pairCards.Any())
+    {
+        <div class="card" style="text-align: center; padding: 2rem;">
+            <p style="color: var(--muted);">This dictionary is empty.<br />Add your first terms to start practicing.</p>
+            <a href="/dictionary/@DictionaryId" class="btn" style="margin-top: 1rem;">Add Terms</a>
+        </div>
+    }
+    else
+    {
+        <div class="card" style="text-align: center; padding: 2rem; display: flex; flex-direction: column; gap: 1rem; align-items: center; flex: 1; justify-content: center;">
+            <div style="font-size: 2rem;">🎉</div>
+            <div style="position: relative;">
+                <img src="/src/img/fluxy.png" style="position: absolute; width: 100px; left: 45px; top: -125px;" />
+                <h3 style="margin: 0;">All terms are mastered</h3>
+            </div>
+            <p style="color: var(--muted); font-size: 0.95rem; margin: 0;">
+                Every term in this dictionary has reached 100% or is locked for time-gated review.
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 0.6rem; width: 100%; margin-top: 0.5rem;">
+                <button class="btn btn-full" style="padding: 0.95rem; font-weight: 600;" @onclick="EnableEndlessPractice">
+                    ♾️ Practice anyway (Endless Review)
+                </button>
+                <a href="/" class="btn btn-secondary btn-full" style="padding: 0.85rem;">
+                    ← Back to Dictionaries
+                </a>
+            </div>
+        </div>
+    }
+</div>

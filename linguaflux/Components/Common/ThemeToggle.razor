@@ -1,0 +1,27 @@
+@using linguaflux.Services
+@inject ThemeManager ThemeManager
+@implements IDisposable
+
+<button style="border: none; box-shadow: none; background: #0000;" @onclick="ThemeManager.ToggleThemeAsync">
+    @(ThemeManager.IsDarkActive ? "🌙" : "☀️")
+</button>
+
+@code {
+    protected override void OnInitialized()
+    {
+        ThemeManager.OnThemeChanged += StateHasChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await ThemeManager.InitializeAsync();
+        }
+    }
+
+    public void Dispose()
+    {
+        ThemeManager.OnThemeChanged -= StateHasChanged;
+    }
+}
