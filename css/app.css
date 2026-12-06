@@ -1,0 +1,120 @@
+.lf-loader-wrapper {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: #ff004f;
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    z-index: 9999;
+}
+
+.lf-card-stack {
+    position: relative;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 20px;
+}
+
+.lf-card {
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 1.4rem;
+    letter-spacing: -0.5px;
+}
+
+.lf-card-back {
+    background: rgba(99, 102, 241, 0.25);
+    border: 1px solid rgba(99, 102, 241, 0.4);
+    transform: rotate(-10deg) translate(-4px, 2px);
+    animation: lf-tilt 2.4s ease-in-out infinite;
+}
+
+.lf-card-front {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #ffffff;
+    text-shadow: 2px 2px 0 #000;
+    font-size: 1.5em;
+    font-weight: bold;
+    box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.5);
+    animation: lf-float 2.4s ease-in-out infinite;
+}
+
+.lf-brand {
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    text-shadow: 2px 2px 0 #000;
+}
+
+.lf-progress-track {
+    width: 220px;
+    height: 10px;
+    background: #0008;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 10px;
+}
+
+.lf-progress-fill {
+    height: 100%;
+    width: var(--blazor-load-percentage, 0%);
+    background: linear-gradient(90deg, #f7e22a, #a0ff25);
+    border-radius: 999px;
+    transition: width 0.2s ease-out;
+}
+
+.lf-progress-label::after {
+    content: var(--blazor-load-percentage-text, "Loading...");
+    font-size: 1.2rem;
+    color: #fff;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 2px 2px 0 #000;
+}
+
+@keyframes lf-float {
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-5px) rotate(3deg);
+    }
+}
+
+@keyframes lf-tilt {
+    0%,
+    100% {
+        transform: rotate(-10deg) translate(-4px, 2px);
+    }
+
+    50% {
+        transform: rotate(-16deg) translate(-7px, 4px);
+    }
+}
+
+#logo-link {
+    text-decoration: none;
+    font-size: 2rem;
+    font-weight: bold;
+    text-shadow: 0.1rem 0.1rem 0 #000;
+    transition: none;
+    color: #ff004f;
+}
+
+#logo-link:hover {
+    color: #f6a;
+}
+
+#logo-link:active {
+    color: #fff;
+}

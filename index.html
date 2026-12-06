@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>linguaflux</title>
+    <base href="/linguaflux/" />
+    <link href="_framework/dotnet.xigvzp41hu.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-lxOrP+0vtmT5i7SOVdWhTiQ2tzmreAp/CBpSWjj4PRg=" />
+    <link rel="stylesheet" href="css/pico.min.css">
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link href="linguaflux.styles.css" rel="stylesheet" />
+    <link href="manifest.webmanifest" rel="manifest" />
+    <link rel="apple-touch-icon" sizes="512x512" href="icon-512.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png" />
+    <script type="importmap">{
+  "imports": {
+    "./_framework/blazor.webassembly.js": "./_framework/blazor.webassembly.958z1vx7fr.js",
+    "./_framework/dotnet.native.js": "./_framework/dotnet.native.ikrs475e5v.js",
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.a6jcqbs390.js",
+    "./_framework/dotnet.js": "./_framework/dotnet.xigvzp41hu.js"
+  },
+  "scopes": {},
+  "integrity": {
+    "./_framework/blazor.webassembly.958z1vx7fr.js": "sha256-A59Tr9HqEhHMu8kU7kruLI9ayw5MRS6Lvc6z7jCbghk=",
+    "./_framework/blazor.webassembly.js": "sha256-A59Tr9HqEhHMu8kU7kruLI9ayw5MRS6Lvc6z7jCbghk=",
+    "./_framework/dotnet.js": "sha256-lxOrP+0vtmT5i7SOVdWhTiQ2tzmreAp/CBpSWjj4PRg=",
+    "./_framework/dotnet.native.ikrs475e5v.js": "sha256-kkp5wX0htwkBcZt5WmEiKmhBqjqdCJtGc+koldfyoDQ=",
+    "./_framework/dotnet.native.js": "sha256-kkp5wX0htwkBcZt5WmEiKmhBqjqdCJtGc+koldfyoDQ=",
+    "./_framework/dotnet.runtime.a6jcqbs390.js": "sha256-7i3usfTrnzC/9qWO4si5Bw4w7D9fUSnSBdhQ47blX2M=",
+    "./_framework/dotnet.runtime.js": "sha256-7i3usfTrnzC/9qWO4si5Bw4w7D9fUSnSBdhQ47blX2M=",
+    "./_framework/dotnet.xigvzp41hu.js": "sha256-lxOrP+0vtmT5i7SOVdWhTiQ2tzmreAp/CBpSWjj4PRg="
+  }
+}</script>
+    <script>
+        const saved = localStorage.getItem('pico-preferred-theme');
+        const isSystemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = saved || (isSystemDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+    </script>
+</head>
+
+<body>
+    <div id="app">
+        <div class="lf-loader-wrapper">
+            <div class="lf-card-stack">
+                <div class="lf-card lf-card-back"></div>
+                <div class="lf-card lf-card-front">
+                    <span>LF</span>
+                </div>
+            </div>
+            <div class="lf-brand">linguaflux</div>
+            <div class="lf-progress-track">
+                <div class="lf-progress-fill"></div>
+            </div>
+            <div class="lf-progress-label"></div>
+        </div>
+    </div>
+
+    <script src="_framework/blazor.webassembly.958z1vx7fr.js"></script>
+    <script>navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' });</script>
+
+    <script>
+        window.downloadFileFromStream = async (fileName, contentStreamReference) => {
+            const arrayBuffer = await contentStreamReference.arrayBuffer();
+            const blob = new Blob([arrayBuffer], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const anchorElement = document.createElement('a');
+            anchorElement.href = url;
+            anchorElement.download = fileName ?? 'linguaflux.json';
+            anchorElement.click();
+            anchorElement.remove();
+            URL.revokeObjectURL(url);
+        }
+        window.triggerFileInput = (element) => {
+            element.click();
+        };
+    </script>
+
+    <script>
+        let peer = null;
+        let conn = null;
+
+        export function hostSession(dotNetHelper) {
+            peer = new Peer({ config: { iceServers: [] } });
+
+            return new Promise((resolve) => {
+                peer.on('open', (id) => {
+                    const url = `${window.location.origin}${window.location.pathname}#connect=${id}`;
+                    resolve(url);
+                });
+
+                peer.on('connection', (connection) => {
+                    conn = connection;
+                    setupConnection(dotNetHelper);
+                });
+            });
+        }
+
+        export function joinSession(hostId, dotNetHelper) {
+            peer = new Peer({ config: { iceServers: [] } });
+
+            peer.on('open', () => {
+                conn = peer.connect(hostId, { reliable: true });
+                setupConnection(dotNetHelper);
+            });
+        }
+
+        function setupConnection(dotNetHelper) {
+            conn.on('open', () => {
+                peer.disconnect();
+                dotNetHelper.invokeMethodAsync('OnConnected');
+            });
+
+            conn.on('data', (data) => {
+                dotNetHelper.invokeMethodAsync('OnDataReceived', data);
+            });
+        }
+
+        export function sendData(payload) {
+            if (conn && conn.open) {
+                conn.send(payload);
+            }
+        }
+    </script>
+
+    <script src="js/peerjs.min.js"></script>
+    <script src="js/qrcode.min.js"></script>
+    <script src="js/peerSync.js"></script>
+</body>
+
+</html>
