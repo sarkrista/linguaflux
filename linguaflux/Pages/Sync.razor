@@ -72,7 +72,7 @@ else
 
     void NavigateToHome()
     {
-        Navigation.NavigateTo("/");
+        Navigation.NavigateTo("./");
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -128,7 +128,7 @@ else
         await JS.InvokeVoidAsync("peerSync.sendData", data);
         
         ToastService.Success("The data's been synchronized");
-        Navigation.NavigateTo("/");
+        Navigation.NavigateTo("./");
     }
 
     [JSInvokable]

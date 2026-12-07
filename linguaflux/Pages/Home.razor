@@ -1,5 +1,3 @@
-@* Dictionaries (home & sharing & installation popup button), Dictionary (terms & dictionary settings), Practice *@
-
 @page "/"
 @using linguaflux.Models.Terms
 @using linguaflux.Models
@@ -24,7 +22,7 @@
                     style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Export JSON</button>
             <button @onclick="ImportJson" class="outline secondary"
                     style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Import JSON</button>
-            <a href="/sync" class="outline" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Sync</a>
+            <a href="sync" class="outline" style="padding: 0.4rem 0.8rem; font-size: 0.85rem;">Sync</a>
 
             <InputFile @ref="fileInput" OnChange="HandleFileSelected" accept=".json" style="display: none;" />
         </div>
@@ -67,11 +65,11 @@
                 <progress value="@mastered" max="@(cards.Count == 0 ? 1 : cards.Count)" style="margin-bottom: 0;"></progress>
 
                 <footer style="display: flex; gap: 0.5rem; justify-content: space-between; align-items: center;">
-                    <a href="/practice/@dictionary.Id" role="button" style="flex: 1;">
+                    <a href="practice/@dictionary.Id" role="button" style="flex: 1;">
                         Practice
                     </a>
                     
-                    <a href="/dictionary/@dictionary.Id" role="button" class="outline secondary">
+                    <a href="dictionary/@dictionary.Id" role="button" class="outline secondary">
                         Edit
                     </a>
                     <button @onclick="() => OpenDeleteDictionaryPopup(dictionary)" class="outline contrast">
@@ -193,7 +191,7 @@
         var dictionary = new Models.Dictionary { TargetLang = "?", BridgeLang = "?", NativeLang = "?" };
         Storage.Data.Dictionaries.Add(dictionary);
         await Storage.SaveAsync();
-        Navigation.NavigateTo("/dictionary/" + dictionary.Id);
+        Navigation.NavigateTo("dictionary/" + dictionary.Id);
     }
 
     protected override async Task OnInitializedAsync()
