@@ -1,0 +1,9 @@
+.pageContainer {
+	display: flex;
+	flex-direction: column;
+	gap: 3vh;
+}
+
+.deleteButton {
+	border-color: var(--primary-color);
+}

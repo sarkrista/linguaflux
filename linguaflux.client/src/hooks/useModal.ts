@@ -2,11 +2,11 @@ import { useContext } from "react";
 import { ModalContext } from "@/contexts/ModalContext";
 
 export const useModal = () => {
-    const context = useContext(ModalContext);
+	const context = useContext(ModalContext);
 
-    if (!context) {
-        throw new Error("useModal must be used inside ModalProvider");
-    }
+	if (!context) {
+		throw new Error("useModal must be used inside ModalProvider");
+	}
 
-    return context;
+	return context;
 };

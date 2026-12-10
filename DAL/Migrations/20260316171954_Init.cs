@@ -91,6 +91,25 @@ namespace DAL.Migrations
                         onDelete: ReferentialAction.Cascade);
                 });
 
+            migrationBuilder.CreateTable(
+                name: "UserDictionarySubscriptions",
+                columns: table => new
+                {
+                    UserId = table.Column<string>(type: "nvarchar(450)", nullable: false),
+                    DictionaryId = table.Column<int>(type: "int", nullable: false),
+                    IsAvailable = table.Column<bool>(type: "bit", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserDictionarySubscriptions", x => new { x.UserId, x.DictionaryId });
+                    table.ForeignKey(
+                        name: "FK_UserDictionarySubscriptions_Dictionaries_DictionaryId",
+                        column: x => x.DictionaryId,
+                        principalTable: "Dictionaries",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                });
+
             migrationBuilder.CreateIndex(
                 name: "IX_Dictionaries_AuthorId",
                 table: "Dictionaries",
@@ -111,6 +130,11 @@ namespace DAL.Migrations
                 name: "IX_Terms_DictionaryId",
                 table: "Terms",
                 column: "DictionaryId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_UserDictionarySubscriptions_DictionaryId",
+                table: "UserDictionarySubscriptions",
+                column: "DictionaryId");
         }
 
         /// <inheritdoc />
@@ -121,6 +145,9 @@ namespace DAL.Migrations
 
             migrationBuilder.DropTable(
                 name: "Terms");
+
+            migrationBuilder.DropTable(
+                name: "UserDictionarySubscriptions");
 
             migrationBuilder.DropTable(
                 name: "Dictionaries");

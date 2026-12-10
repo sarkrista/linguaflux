@@ -1,4 +1,4 @@
-﻿using DAL.Models;
+﻿using DAL.Models.Domain;
 using System.Diagnostics.CodeAnalysis;
 
 namespace DAL.DTO.Dictionary

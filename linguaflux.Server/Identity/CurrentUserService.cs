@@ -8,6 +8,20 @@ namespace linguaflux.Server.Identity
     {
         private readonly AppIdentityDbContext _context;
 
+        public CurrentUserService(AppIdentityDbContext context, IHttpContextAccessor accessor)
+        {
+            _context = context;
+
+            CurrentUserId = accessor.HttpContext?
+                .User?
+                .FindFirstValue(ClaimTypes.NameIdentifier);
+
+            CurrentUserName = accessor.HttpContext?
+                .User?
+                .Identity?
+                .Name;
+        }
+
         public string? CurrentUserId { get; set; }
         public string? CurrentUserName { get; set; }
 
@@ -29,20 +43,6 @@ namespace linguaflux.Server.Identity
                 .ToListAsync();
 
             return users.ToDictionary(u => u.Id, u => u.UserName);
-        }
-
-        public CurrentUserService(AppIdentityDbContext context, IHttpContextAccessor accessor)
-        {
-            _context = context;
-
-            CurrentUserId = accessor.HttpContext?
-                .User?
-                .FindFirstValue(ClaimTypes.NameIdentifier);
-
-            CurrentUserName = accessor.HttpContext?
-                .User?
-                .Identity?
-                .Name;
         }
     }
 }

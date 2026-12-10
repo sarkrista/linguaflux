@@ -1,47 +1,27 @@
-import { useContext } from "react";
-import { ThemeContext } from "@/contexts/ThemeContext";
-import styles from './Header.module.css';
-import { logout } from "@/api/auth";
-import { Link, Navigate, useNavigate } from "react-router-dom";
-import { useTheme } from "@/hooks/useTheme";
-import usePopupMessages from "@/hooks/usePopupMessages";
+import { Link } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { useTheme } from "@/hooks/useTheme";
 import Tooltip from "../Tooltip/Tooltip";
-import { PopupStatus } from "@/types/popup";
+import UserMenu from "./components/UserMenu";
+import styles from "./Header.module.css";
 
-export const Header: React.FC = () => {
-    const { theme, toggleTheme } = useTheme();
+const Header: React.FC = () => {
+	const { theme, toggleTheme } = useTheme();
+	const auth = useAuth();
 
-    const navigate = useNavigate();
-    const auth = useAuth();
-    const pMsgs = usePopupMessages();
-
-    return (
-        <header>
-            <Link to='/dictionaries' replace className={styles.titleLogo}>
-                linguaflux
-            </Link>
-            <div className={styles.headerControls}>
-                <button
-                    className={styles.themeSwitcher}
-                    onClick={toggleTheme}>
-                    {theme == 'light' ? '☀️' : '🌙'}
-                </button>
-                {auth.isAuth && (
-                    <Tooltip content={'Log Out'} delay={500}>
-                        <button className={styles.accountContainer} onClick={async () => {
-                            await logout();
-                            auth.logout();
-                            pMsgs('Logged out successfully!', PopupStatus.Success);
-                            navigate('/auth', {
-                                replace: true
-                            });
-                        }}>
-                            🐸
-                        </button>
-                    </Tooltip>
-                )}
-            </div>
-        </header >
-    );
+	return (
+		<header>
+			<Link to="/" replace className={styles.titleLogo}>
+				linguaflux
+			</Link>
+			<div className={styles.headerControls}>
+				<button className={styles.themeSwitcher} onClick={toggleTheme}>
+					{theme == "light" ? "☀️" : "🌙"}
+				</button>
+				{auth.isAuth && <UserMenu />}
+			</div>
+		</header>
+	);
 };
+
+export default Header;

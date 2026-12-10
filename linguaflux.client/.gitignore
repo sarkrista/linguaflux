@@ -1,3 +1,5 @@
+.biome/
+
 # Frontend (React TS)
 node_modules/
 obj/

@@ -1,4 +1,4 @@
-﻿using DAL.Models;
+﻿using DAL.Models.Domain;
 
 namespace DAL.DTO.Dictionary
 {

@@ -1,13 +1,13 @@
 .createCardLabel {
-    font-size: 5rem;
-    color: #777;
-    align-items: center;
-    user-select: none;
-    border: 1px solid #000;
-    display: flex;
-    justify-content: center;
+	font-size: 5rem;
+	color: #777;
+	align-items: center;
+	user-select: none;
+	border: 1px solid #000;
+	display: flex;
+	justify-content: center;
 }
 
 .createCardLabel:hover {
-    box-shadow: none;
+	box-shadow: none;
 }

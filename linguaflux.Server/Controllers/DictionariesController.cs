@@ -12,8 +12,8 @@ namespace linguaflux.Server.Controllers
     [ApiController]
     public class DictionaryController : ControllerBase
     {
-        private DictionaryService _dictionaryService;
         private AuthService _authorizationService;
+        private DictionaryService _dictionaryService;
 
         public DictionaryController(
             DictionaryService dictionaryService,
@@ -24,17 +24,61 @@ namespace linguaflux.Server.Controllers
         }
 
         [Authorize]
-        [HttpGet("{id:int}")]
-        public async Task<IActionResult> GetById(
+        [HttpPost("copy/{id:int}")]
+        public async Task<IActionResult> CopyDictionary(
             [FromRoute] int id,
             CancellationToken cancellationToken)
         {
-            var dictionaryDto = await _dictionaryService.GetDictionaryAsync(id, cancellationToken);
+            // TODO: implement copy dictionary feature
+            return NotFound();
+        }
 
-            if (dictionaryDto is null)
-                return NotFoundDictionary(id);
+        [Authorize]
+        [HttpGet("count")]
+        public async Task<int> Count(CancellationToken cancellationToken)
+        {
+            return await _dictionaryService.CountAsync(cancellationToken);
+        }
 
-            return Ok(dictionaryDto);
+        [HttpGet("publicCount")]
+        public async Task<int> CountOfPublic(CancellationToken cancellationToken)
+        {
+            return await _dictionaryService.PublicCountAsync(cancellationToken);
+        }
+
+        [Authorize]
+        [HttpPost]
+        public async Task<IActionResult> Create(
+            [FromBody] CreateDictionaryDto dto,
+            CancellationToken cancellationToken)
+        {
+            var authorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (authorId is null)
+                return Unauthorized();
+
+            var dictionaryDto = await _dictionaryService.CreateDictionaryAsync(dto, authorId, cancellationToken);
+            if (dictionaryDto is not null)
+                return Created($"/api/dictionary/{dictionaryDto.Id}", dictionaryDto);
+            else
+                return BadRequest();
+        }
+
+        [Authorize]
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> Delete(
+            [FromRoute] int id,
+            CancellationToken cancellationToken)
+        {
+            var isOwner = await _authorizationService.CheckDictionaryOwnerAsync(
+                User, id, "DictionaryOwner",
+                cancellationToken);
+
+            if (!isOwner)
+                return Forbid();
+
+            await _dictionaryService.DeleteDictionaryAsync(id, cancellationToken);
+
+            return NoContent();
         }
 
         [Authorize]
@@ -67,20 +111,49 @@ namespace linguaflux.Server.Controllers
         }
 
         [Authorize]
-        [HttpPost]
-        public async Task<IActionResult> Create(
-            [FromBody] CreateDictionaryDto dto,
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetById(
+            [FromRoute] int id,
             CancellationToken cancellationToken)
         {
-            var authorId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            if (authorId is null)
-                return Unauthorized();
+            var dictionaryDto = await _dictionaryService.GetDictionaryAsync(id, cancellationToken);
 
-            var dictionaryDto = await _dictionaryService.CreateDictionaryAsync(dto, authorId, cancellationToken);
-            if (dictionaryDto is not null)
-                return Created($"/api/dictionary/{dictionaryDto.Id}", dictionaryDto);
-            else
+            if (dictionaryDto is null)
+                return NotFoundDictionary(id);
+
+            return Ok(dictionaryDto);
+        }
+
+        [Authorize]
+        [HttpPost("dictionarySubscribersCount/{id:int}")]
+        public async Task<IActionResult> GetDictionarySubscribersCount(
+            [FromRoute] int id,
+            CancellationToken cancellationToken)
+        {
+            if (!await CheckOwner(id, cancellationToken))
                 return BadRequest();
+
+            int res = await _dictionaryService.GetSubscribersCountAsync(id, cancellationToken);
+
+            return Ok(res);
+        }
+
+        [Authorize]
+        [HttpGet("{id:int}/notes")]
+        public async Task<GetNotesDto> GetNotes(
+            [FromRoute] int id,
+            CancellationToken cancellationToken)
+        {
+            return await _dictionaryService.GetNotesAsync(id, cancellationToken);
+        }
+
+        [Authorize]
+        [HttpGet("{id:int}/terms")]
+        public async Task<List<GetTermDto>> GetTerms(
+            [FromRoute] int id,
+            CancellationToken cancellationToken)
+        {
+            return await _dictionaryService.GetTermsAsync(id, cancellationToken);
         }
 
         [Authorize]
@@ -97,46 +170,6 @@ namespace linguaflux.Server.Controllers
         }
 
         [Authorize]
-        [HttpDelete("{id:int}")]
-        public async Task<IActionResult> Delete(
-            [FromRoute] int id,
-            CancellationToken cancellationToken)
-        {
-            var isOwner = await _authorizationService.CheckDictionaryOwnerAsync(
-                User, id, "DictionaryOwner",
-                cancellationToken);
-
-            if (!isOwner)
-                return Forbid();
-
-            await _dictionaryService.DeleteDictionaryAsync(id, cancellationToken);
-
-            return NoContent();
-        }
-
-        [HttpGet("publicCount")]
-        public async Task<int> CountOfPublic(CancellationToken cancellationToken)
-        {
-            return await _dictionaryService.PublicCount(cancellationToken);
-        }
-
-        [Authorize]
-        [HttpGet("count")]
-        public async Task<int> Count(CancellationToken cancellationToken)
-        {
-            return await _dictionaryService.Count(cancellationToken);
-        }
-
-        [Authorize]
-        [HttpGet("{id:int}/notes")]
-        public async Task<GetNotesDto> GetNotes(
-            [FromRoute] int id,
-            CancellationToken cancellationToken)
-        {
-            return await _dictionaryService.GetNotesAsync(id, cancellationToken);
-        }
-
-        [Authorize]
         [HttpPut("{id:int}/notes")]
         public async Task<IActionResult> SetNotes(
             [FromRoute] int id, [FromBody] PutNotesDto dto,
@@ -150,19 +183,28 @@ namespace linguaflux.Server.Controllers
         }
 
         [Authorize]
-        [HttpGet("{id:int}/terms")]
-        public async Task<List<GetTermDto>> GetTerms(
+        [HttpPost("subscribe/{id:int}")]
+        public async Task<IActionResult> SubscribeOnDictionary(
             [FromRoute] int id,
             CancellationToken cancellationToken)
         {
-            return await _dictionaryService.GetTermsAsync(id, cancellationToken);
+            if (await _dictionaryService.SubscribeOnDictionaryAsync(id, cancellationToken))
+                return Ok();
+            else
+                return BadRequest();
         }
 
-        // TODO: add dictionary operations:
-        // - public dictionary
-        // - hide dictionary
-        // - subscribe on public origin
-        // - unsubscribe from public origin
+        [Authorize]
+        [HttpPost("unsubscribe/{id:int}")]
+        public async Task<IActionResult> UnsubscribeFromDictionary(
+            [FromRoute] int id,
+            CancellationToken cancellationToken)
+        {
+            if (await _dictionaryService.UnsubscribeFromDictionaryAsync(id, cancellationToken))
+                return Ok();
+            else
+                return BadRequest();
+        }
 
         private async Task<bool> CheckOwner(int id, CancellationToken cancellationToken)
         {

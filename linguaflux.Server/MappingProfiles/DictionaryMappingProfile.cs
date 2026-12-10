@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using DAL.DTO.Dictionary;
-using DAL.Models;
+using DAL.Models.Domain;
 
 namespace linguaflux.Server.MappingProfiles
 {

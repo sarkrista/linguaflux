@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 
-namespace DAL.Models
+namespace DAL.Models.Domain
 {
     public class Term
     {
@@ -14,5 +14,6 @@ namespace DAL.Models
         public required string Definition { get; set; }
         public string? Example { get; set; }
         public string? Translation { get; set; }
+
     }
 }

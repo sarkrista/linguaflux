@@ -1,0 +1,30 @@
+.pageContainer {
+	display: flex;
+	flex-direction: column;
+	align-items: start;
+	justify-content: center;
+	gap: 10px;
+	height: 80vh;
+
+	--color-correct: #060;
+	--color-typo: #660;
+	--color-wrong: #600;
+}
+
+[data-theme="dark"] .pageContainer {
+	--color-correct: #afa;
+	--color-typo: #ffa;
+	--color-wrong: #faa;
+}
+
+.correctAnswer {
+	color: var(--color-correct);
+}
+
+.typoAnswer {
+	color: var(--color-typo);
+}
+
+.wrongAnswer {
+	color: var(--color-wrong);
+}

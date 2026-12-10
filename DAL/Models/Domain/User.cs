@@ -1,4 +1,4 @@
-﻿namespace DAL.Models
+﻿namespace DAL.Models.Domain
 {
     public class User
     {

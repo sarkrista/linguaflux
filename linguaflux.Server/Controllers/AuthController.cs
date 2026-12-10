@@ -14,9 +14,9 @@ namespace linguaflux.Server.Controllers
     [ApiController]
     public class AuthController : ControllerBase
     {
+        private readonly SignInManager<IdentityUser> _signInManager;
         private readonly UserDataService _userDataService;
         private readonly UserManager<IdentityUser> _userManager;
-        private readonly SignInManager<IdentityUser> _signInManager;
 
         public AuthController(UserManager<IdentityUser> userManager,
                               SignInManager<IdentityUser> signInManager,
@@ -25,6 +25,73 @@ namespace linguaflux.Server.Controllers
             _userManager = userManager;
             _signInManager = signInManager;
             _userDataService = userDataService;
+        }
+
+        [HttpGet("me")]
+        [Authorize]
+        public async Task<IActionResult> GetCurrentUser()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+                return Unauthorized(new ProblemDetails
+                {
+                    Title = "User not authenticated",
+                    Status = 401
+                });
+
+            return Ok(new GetUserDataDto()
+            {
+                UserName = user.UserName,
+                Email = user.Email
+            });
+        }
+
+        [HttpPost("login")]
+        public async Task<IActionResult> LogIn([FromBody] LoginUserDto dto)
+        {
+            var identityUser = await _userManager.FindByEmailAsync(dto.Email);
+            if (identityUser == null)
+                return Unauthorized(new ProblemDetails
+                {
+                    Title = "Invalid credentials",
+                    Status = 401,
+                    Extensions =
+                    {
+                        ["errorCode"] = "INVALID_CREDENTIALS"
+                    }
+                });
+
+            var result = await _signInManager.CheckPasswordSignInAsync(identityUser, dto.Password, false);
+            if (!result.Succeeded)
+                return Unauthorized(new ProblemDetails
+                {
+                    Title = "Invalid credentials",
+                    Status = 401,
+                    Extensions =
+                    {
+                        ["errorCode"] = "INVALID_CREDENTIALS"
+                    }
+                });
+
+            SetAuthCookie(identityUser);
+
+            return Ok(new GetUserDataDto()
+            {
+                UserName = identityUser.UserName,
+                Email = identityUser.Email
+            });
+        }
+
+        [HttpPost("logout")]
+        [Authorize]
+        public async Task<IActionResult> LogOut()
+        {
+            if (Request.Cookies["access_token"] != null)
+            {
+                Response.Cookies.Delete("access_token");
+            }
+
+            return Ok();
         }
 
         [HttpPost("register")]
@@ -74,91 +141,6 @@ namespace linguaflux.Server.Controllers
             });
         }
 
-        [HttpPost("login")]
-        public async Task<IActionResult> LogIn([FromBody] LoginUserDto dto)
-        {
-            var identityUser = await _userManager.FindByEmailAsync(dto.Email);
-            if (identityUser == null)
-                return Unauthorized(new ProblemDetails
-                {
-                    Title = "Invalid credentials",
-                    Status = 401,
-                    Extensions =
-                    {
-                        ["errorCode"] = "INVALID_CREDENTIALS"
-                    }
-                });
-
-            var result = await _signInManager.CheckPasswordSignInAsync(identityUser, dto.Password, false);
-            if (!result.Succeeded)
-                return Unauthorized(new ProblemDetails
-                {
-                    Title = "Invalid credentials",
-                    Status = 401,
-                    Extensions =
-                    {
-                        ["errorCode"] = "INVALID_CREDENTIALS"
-                    }
-                });
-
-            SetAuthCookie(identityUser);
-
-            return Ok(new GetUserDataDto()
-            {
-                UserName = identityUser.UserName,
-                Email = identityUser.Email
-            });
-        }
-
-        [HttpGet("me")]
-        [Authorize]
-        public async Task<IActionResult> GetCurrentUser()
-        {
-            var user = await _userManager.GetUserAsync(User);
-            if (user == null)
-                return Unauthorized(new ProblemDetails
-                {
-                    Title = "User not authenticated",
-                    Status = 401
-                });
-
-            return Ok(new GetUserDataDto()
-            {
-                UserName = user.UserName,
-                Email = user.Email
-            });
-        }
-
-        [HttpPost("logout")]
-        [Authorize]
-        public async Task<IActionResult> LogOut()
-        {
-            if (Request.Cookies["access_token"] != null)
-            {
-                Response.Cookies.Delete("access_token");
-            }
-
-            return Ok();
-        }
-
-        // TODO: implement token refresh feature
-
-        private void SetAuthCookie(IdentityUser user)
-        {
-            var token = GenerateToken(user);
-
-            Response.Cookies.Append(
-                "access_token",
-                new JwtSecurityTokenHandler().WriteToken(token),
-                new CookieOptions
-                {
-                    HttpOnly = true,
-                    Secure = true,
-                    SameSite = SameSiteMode.Strict,
-                    Expires = DateTime.UtcNow.AddMinutes(15)
-                });
-        }
-
         private JwtSecurityToken GenerateToken(IdentityUser user)
         {
             var claims = new[]
@@ -180,6 +162,22 @@ namespace linguaflux.Server.Controllers
             );
 
             return token;
+        }
+
+        private void SetAuthCookie(IdentityUser user)
+        {
+            var token = GenerateToken(user);
+
+            Response.Cookies.Append(
+                "access_token",
+                new JwtSecurityTokenHandler().WriteToken(token),
+                new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = true,
+                    SameSite = SameSiteMode.Strict,
+                    Expires = DateTime.UtcNow.AddMinutes(15)
+                });
         }
     }
 }

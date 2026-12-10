@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using DAL.Models;
+using DAL.Models.Domain;
 
 namespace DAL.Repositories
 {

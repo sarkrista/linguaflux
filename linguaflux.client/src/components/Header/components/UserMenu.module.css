@@ -1,0 +1,14 @@
+.menuItem {
+	cursor: pointer;
+	width: 100%;
+}
+
+.accountContainer {
+	width: 50px;
+	aspect-ratio: 1 / 1;
+	border-radius: 100%;
+	border: 1px solid var(--primary-color);
+	padding: 0;
+	margin: 0 10px;
+	font-size: 1.2em;
+}

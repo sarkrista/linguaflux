@@ -15,9 +15,12 @@ namespace linguaflux.Server.Converters
             JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
         {
             var value = reader.Value?.ToString();
-            if (string.IsNullOrWhiteSpace(value)) return null;
+            if (string.IsNullOrWhiteSpace(value))
+                return null;
 
-            if (Enum.TryParse<Languages>(value, true, out var result)) return result;
+            if (Enum.TryParse<Languages>(value, true, out var result))
+                return result;
+                
             throw new JsonSerializationException($"Cannot convert '{value}' to {nameof(Languages)}");
         }
 

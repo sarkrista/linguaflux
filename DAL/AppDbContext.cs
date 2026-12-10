@@ -1,5 +1,6 @@
 ﻿using DAL.Interfaces;
 using DAL.Models;
+using DAL.Models.Domain;
 using Microsoft.EntityFrameworkCore;
 
 namespace DAL
@@ -12,6 +13,7 @@ namespace DAL
 
         public DbSet<User> Users { get; set; }
         public DbSet<UserData> UsersData { get; set; }
+        public DbSet<UserDictionarySubscription> UserDictionarySubscriptions { get; set; }
         public DbSet<Dictionary> Dictionaries { get; set; }
         public DbSet<Note> Notes { get; set; }
         public DbSet<Term> Terms { get; set; }
@@ -39,10 +41,11 @@ namespace DAL
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // TODO: terms should have unique keys per dictionary
-
             modelBuilder.Entity<Note>()
                 .HasKey(n => new { n.UserId, n.DictionaryId });
+
+            modelBuilder.Entity<UserDictionarySubscription>()
+                .HasKey(ud => new { ud.UserId, ud.DictionaryId });
 
             modelBuilder.Entity<User>(entity =>
             {

@@ -82,7 +82,8 @@ namespace DAL.Repositories
             var entity = await query.FirstOrDefaultAsync(
                 e => EF.Property<object>(e, "Id").Equals(id), cancellationToken);
 
-            if (entity is null) return;
+            if (entity is null)
+                return;
 
             var dto = _mapper.Map<TDto>(entity);
 

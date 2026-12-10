@@ -1,12 +1,12 @@
-import React from 'react';
-import { useAuth } from '@/hooks/useAuth';
-import Dictionaries from './Dictionaries/Dictionaries';
-import Auth from './Auth/Auth';
+import type React from "react";
+import { useAuth } from "@/hooks/useAuth";
+import Auth from "./Auth/Auth";
+import Dictionaries from "./Dictionaries/Dictionaries";
 
 const RootPage: React.FC = () => {
-    const auth = useAuth();
+	const auth = useAuth();
 
-    return auth.isAuth ? <Dictionaries /> : <Auth />;
+	return auth.isAuth ? <Dictionaries /> : <Auth />;
 };
 
 export default RootPage;

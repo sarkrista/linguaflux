@@ -1,11 +1,11 @@
 .container {
-    display: inline-flex;
+	display: inline-flex;
 }
 
 .container label {
-    user-select: none;
+	user-select: none;
 }
 
 .container input {
-    accent-color: var(--primary-color);
+	accent-color: var(--primary-color);
 }

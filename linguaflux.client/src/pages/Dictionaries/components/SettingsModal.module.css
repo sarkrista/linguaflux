@@ -1,9 +1,15 @@
 .settingsContainer {
-    display: flex;
-    flex-direction: column;
+	display: flex;
+	flex-direction: column;
 }
 
-.deleteBtn {
-    margin-top: 10px;
-    border: none;
+.settingsContainer > fieldset {
+	padding: 0;
+	margin: 0;
+	border: none;
+}
+
+.actionBtn {
+	margin-top: 10px;
+	border: none;
 }

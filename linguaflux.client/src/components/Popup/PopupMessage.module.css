@@ -1,37 +1,37 @@
 .messageContainer {
-    width: 50%;
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    margin: 1vh 0;
-    padding: .5em;
-    border: 1px solid #000;
-    box-shadow: .3em .3em 0 #000;
-    overflow: hidden;
-    pointer-events: all;
+	width: 50%;
+	height: auto;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	margin: 1vh 0;
+	padding: 0.5em;
+	border: 1px solid #000;
+	box-shadow: 0.3em 0.3em 0 #000;
+	overflow: hidden;
+	pointer-events: all;
 }
 
 .info {
-    background-color: #acf;
+	background-color: #acf;
 }
 
 .success {
-    background-color: #afc;
+	background-color: #afc;
 }
 
 .warning {
-    background-color: #fca;
+	background-color: #fca;
 }
 
 .error {
-    background-color: #fac;
+	background-color: #fac;
 }
 
 .info,
 .success,
 .warning,
 .error {
-    font-size: 1vw;
-    color: #000a;
+	font-size: 1vw;
+	color: #000a;
 }

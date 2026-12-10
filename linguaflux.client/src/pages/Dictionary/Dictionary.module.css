@@ -1,35 +1,35 @@
 .pageContainer {
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    max-width: 1280px;
-    width: 50vw;
-    padding: 1%;
-    gap: 2vh;
-    margin: 2vh auto;
-    justify-content: center;
+	display: flex;
+	align-items: center;
+	flex-direction: column;
+	max-width: 1280px;
+	width: 50vw;
+	padding: 1%;
+	gap: 2vh;
+	margin: 2vh auto;
+	justify-content: center;
 }
 
 .sidebar {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    position: fixed;
-    width: 15%;
-    max-height: 50%;
-    top: 20%;
-    left: 5%;
-    background-color: #5552;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	position: fixed;
+	width: 15%;
+	max-height: 50%;
+	top: 20%;
+	left: 5%;
+	background-color: #5552;
 }
 
 .sidebarTitle {
-    padding: 10px;
-    overflow: hidden;
-    text-overflow: ellipsis;
+	padding: 10px;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 .createTermButton {
-    width: 75%;
-    height: 10vh;
-    background-color: rgba(var(--primary-color-rgb), 0.1);
+	width: 75%;
+	height: 10vh;
+	background-color: rgba(var(--primary-color-rgb), 0.1);
 }

@@ -1,4 +1,4 @@
-﻿using DAL.Models;
+﻿using DAL.Models.Domain;
 using linguaflux.Server.Identity.Authorization.Requirements;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;

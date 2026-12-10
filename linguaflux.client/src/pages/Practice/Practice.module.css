@@ -1,0 +1,36 @@
+.pageContainer {
+	display: flex;
+	flex-direction: column;
+	height: 80vh;
+	justify-content: space-between;
+}
+
+.endTraining {
+	width: 11em;
+}
+
+.answerButton {
+	width: 20%;
+	border-color: var(--primary-color);
+	align-self: end;
+}
+
+.progress {
+	width: 1000px;
+	accent-color: var(--primary-color);
+}
+
+.controlsPanel {
+	width: 100%;
+}
+
+.controlsPanel > * {
+	width: 25%;
+	margin: 0 1%;
+}
+
+.questionContainer {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+}

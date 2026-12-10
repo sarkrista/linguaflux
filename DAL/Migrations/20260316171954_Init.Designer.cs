@@ -12,7 +12,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace DAL.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20260214195107_Init")]
+    [Migration("20260316171954_Init")]
     partial class Init
     {
         /// <inheritdoc />
@@ -158,6 +158,24 @@ namespace DAL.Migrations
                     b.ToTable("UsersData");
                 });
 
+            modelBuilder.Entity("DAL.Models.UserDictionarySubscription", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("DictionaryId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsAvailable")
+                        .HasColumnType("bit");
+
+                    b.HasKey("UserId", "DictionaryId");
+
+                    b.HasIndex("DictionaryId");
+
+                    b.ToTable("UserDictionarySubscriptions");
+                });
+
             modelBuilder.Entity("DAL.Models.Dictionary", b =>
                 {
                     b.HasOne("DAL.Models.User", "Author")
@@ -195,11 +213,24 @@ namespace DAL.Migrations
                     b.Navigation("Dictionary");
                 });
 
+            modelBuilder.Entity("DAL.Models.UserDictionarySubscription", b =>
+                {
+                    b.HasOne("DAL.Models.Dictionary", "Dictionary")
+                        .WithMany("UserDictionarySubscriptions")
+                        .HasForeignKey("DictionaryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Dictionary");
+                });
+
             modelBuilder.Entity("DAL.Models.Dictionary", b =>
                 {
                     b.Navigation("Notes");
 
                     b.Navigation("Terms");
+
+                    b.Navigation("UserDictionarySubscriptions");
                 });
 
             modelBuilder.Entity("DAL.Models.UserData", b =>

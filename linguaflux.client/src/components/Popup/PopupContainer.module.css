@@ -1,14 +1,14 @@
 .popupContainer {
-    width: 75%;
-    min-height: 10vh;
-    padding-top: 10vh;
-    grid-auto-rows: max-content;
-    top: 0;
-    margin: 0 auto;
-    display: grid;
-    justify-items: center;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 500;
-    position: fixed;
+	width: 75%;
+	min-height: 10vh;
+	padding-top: 10vh;
+	grid-auto-rows: max-content;
+	top: 0;
+	margin: 0 auto;
+	display: grid;
+	justify-items: center;
+	overflow: hidden;
+	pointer-events: none;
+	z-index: 500;
+	position: fixed;
 }

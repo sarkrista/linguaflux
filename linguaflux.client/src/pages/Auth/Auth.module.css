@@ -1,51 +1,51 @@
 .authFormContainer {
-    height: 100%;
-    display: flex;
-    align-items: center;
-    flex-direction: column;
+	height: 100%;
+	display: flex;
+	align-items: center;
+	flex-direction: column;
 }
 
 .authForm {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
+	display: flex;
+	justify-content: center;
+	align-items: center;
+	flex-direction: column;
 }
 
 .titleContainer {
-    background-image: url('../../assets/images/placeholder_test.png');
-    background-repeat: no-repeat;
-    background-position: center;
-    background-size: cover;
-    width: 430px;
-    height: 378px;
-    display: flex;
-    flex-direction: column;
-    justify-content: end;
-    image-rendering: crisp-edges;
-    position: relative;
-    aspect-ratio: 1 / 1;
+	background-image: url("../../assets/images/placeholder_test.png");
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: cover;
+	width: 430px;
+	height: 378px;
+	display: flex;
+	flex-direction: column;
+	justify-content: end;
+	image-rendering: crisp-edges;
+	position: relative;
+	aspect-ratio: 1 / 1;
 }
 
 .fluxyImage {
-    transform: scale(4);
-    image-rendering: crisp-edges;
-    position: absolute;
-    top: 255px;
-    left: 300px;
-    z-index: 5;
+	transform: scale(4);
+	image-rendering: crisp-edges;
+	position: absolute;
+	top: 255px;
+	left: 300px;
+	z-index: 5;
 }
 
 .cloudImage {
-    image-rendering: crisp-edges;
-    position: absolute;
+	image-rendering: crisp-edges;
+	position: absolute;
 }
 
 .titleLabel {
-    color: var(--primary-color);
-    font-weight: lighter;
-    text-shadow: #000 4px 4px 0;
-    font-size: 4em;
-    font-weight: bold;
-    z-index: 2;
+	color: var(--primary-color);
+	font-weight: lighter;
+	text-shadow: #000 4px 4px 0;
+	font-size: 4em;
+	font-weight: bold;
+	z-index: 2;
 }

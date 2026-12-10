@@ -1,4 +1,4 @@
-﻿using DAL.Models;
+﻿using DAL.Models.Domain;
 using DAL.Repositories;
 
 namespace DAL.Services

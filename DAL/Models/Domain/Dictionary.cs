@@ -1,8 +1,9 @@
 ﻿using DAL.Enums;
+using DAL.Models;
 using DAL.Interfaces;
 using System.ComponentModel.DataAnnotations;
 
-namespace DAL.Models
+namespace DAL.Models.Domain
 {
     public class Dictionary : IUpdateable
     {
@@ -21,6 +22,9 @@ namespace DAL.Models
         public required List<Term> Terms { get; set; }
         public Note? Notes { get; set; }
 
+        public ICollection<UserDictionarySubscription> UserDictionarySubscriptions { get; set; }
+
+        [Obsolete]
         public int? Origin { get; set; }
     }
 }

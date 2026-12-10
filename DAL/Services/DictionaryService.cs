@@ -1,7 +1,7 @@
 ﻿using AutoMapper;
 using DAL.DTO.Dictionary;
 using DAL.Interfaces;
-using DAL.Models;
+using DAL.Models.Domain;
 using DAL.Repositories;
 using Microsoft.AspNetCore.JsonPatch;
 
@@ -58,7 +58,7 @@ namespace DAL.Services
 
             if (page.HasValue && size.HasValue)
                 publicDictionariesDtos = await _repo.GetPublicDictionariesAsync(
-                    page.Value, size.Value, cancellationToken);
+                    page.Value, size.Value);
             else
                 publicDictionariesDtos = await _repo.GetPublicDictionariesAsync(cancellationToken);
 
@@ -95,22 +95,34 @@ namespace DAL.Services
         public async Task DeleteDictionaryAsync(
             int id, CancellationToken cancellationToken)
         {
-            // TODO: check permissions using UserDictionary author
-
             await _repo.DeleteDictionaryAsync(id, cancellationToken);
             await _repo.SaveAsync(cancellationToken);
         }
 
-        public async Task<int> Count(CancellationToken cancellationToken)
+        public async Task<int> CountAsync(CancellationToken cancellationToken)
         {
-            return await _repo.GetCountOfDictionaries(_userService.CurrentUserId, cancellationToken);
+            return await _repo.GetCountOfDictionariesAsync(_userService.CurrentUserId, cancellationToken);
         }
 
-        public async Task<int> PublicCount(CancellationToken cancellationToken)
+        public async Task<int> PublicCountAsync(CancellationToken cancellationToken)
         {
-            return await _repo.GetCountOfPublicDictionaries(cancellationToken);
+            return await _repo.GetCountOfPublicDictionariesAsync(cancellationToken);
         }
 
+        public async Task<bool> SubscribeOnDictionaryAsync(int id, CancellationToken cancellationToken)
+        {
+            return await _repo.SubscribeOnDictionaryAsync(id, _userService.CurrentUserId, cancellationToken);
+        }
+
+        public async Task<bool> UnsubscribeFromDictionaryAsync(int id, CancellationToken cancellationToken)
+        {
+            return await _repo.UnsubscribeFromDictionaryAsync(id, _userService.CurrentUserId, cancellationToken);
+        }
+
+        public async Task<int> GetSubscribersCountAsync(int id, CancellationToken cancellationToken)
+        {
+            return await _repo.GetSubscribersCountAsync(id, cancellationToken);
+        }
         #endregion
 
         #region Terms
@@ -141,7 +153,7 @@ namespace DAL.Services
             int dictionaryId, PutNotesDto dto, CancellationToken cancellationToken)
         {
             await _repo.SetNotesAsync(
-                _userService.CurrentUserId, dictionaryId, dto, cancellationToken);
+                _userService.CurrentUserId, dictionaryId, dto);
             await _repo.SaveAsync(cancellationToken);
         }
         #endregion

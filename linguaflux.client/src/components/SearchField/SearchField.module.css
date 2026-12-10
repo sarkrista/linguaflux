@@ -1,16 +1,16 @@
 .input {
-    background: linear-gradient(0deg, #0003, #0000);
-    width: 20vw;
-    height: 2rem;
-    border: none;
-    border-bottom: 1px solid var(--primary-color);
-    font-size: 16px;
+	background: linear-gradient(0deg, #0003, #0000);
+	width: 20vw;
+	height: 2rem;
+	border: none;
+	border-bottom: 1px solid var(--primary-color);
+	font-size: 16px;
 }
 
 .searchBtn {
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid var(--primary-color);
-    color: #fff;
-    padding: 0;
+	width: 2rem;
+	height: 2rem;
+	border: 1px solid var(--primary-color);
+	color: #fff;
+	padding: 0;
 }

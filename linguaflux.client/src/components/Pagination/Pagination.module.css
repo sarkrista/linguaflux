@@ -1,33 +1,33 @@
 .paginationContainer {
-    width: 25vw;
-    margin: 0 auto;
-    display: flex;
-    justify-content: center;
+	width: 25vw;
+	margin: 0 auto;
+	display: flex;
+	justify-content: center;
 }
 
 .paginationItem {
-    border: none;
-    box-sizing: border-box;
-    font-size: 16px;
-    color: var(--text-color);
-    margin: 0 5px;
-    border: 1px solid #0000;
-    padding: 5px 10px;
+	border: none;
+	box-sizing: border-box;
+	font-size: 16px;
+	color: var(--text-color);
+	margin: 0 5px;
+	border: 1px solid #0000;
+	padding: 5px 10px;
 }
 
 .paginationItem:hover {
-    background-color: #7773;
+	background-color: #7773;
 }
 
 a {
-    text-decoration: none;
+	text-decoration: none;
 }
 
 a:visited {
-    color: #0000;
+	color: #0000;
 }
 
 .currentPage {
-    border: 1px solid var(--primary-color);
-    background-color: rgba(var(--primary-color-rgb), 0.1);
+	border: 1px solid var(--primary-color);
+	background-color: rgba(var(--primary-color-rgb), 0.1);
 }

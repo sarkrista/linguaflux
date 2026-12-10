@@ -1,115 +1,125 @@
 .cardContainer {
-    min-width: 315px;
-    min-height: 275px;
-    background: linear-gradient(0deg, #0002, #fff1);
-    border: 1px solid black;
-    border-bottom: 1px solid var(--primary-color);
-    flex-basis: 0%;
-    padding: 1rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
+	min-width: 315px;
+	min-height: 275px;
+	background: linear-gradient(0deg, #0002, #fff1);
+	border: 1px solid black;
+	border-bottom: 1px solid var(--primary-color);
+	flex-basis: 0%;
+	padding: 1rem;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+}
+
+.accessibility.subscribed::after {
+	content: "🟢";
+}
+
+.accessibility.unsubscribed::after {
+	content: "🔴";
 }
 
 .accessibility.private::after {
-    content: '🔒';
+	content: "🔒";
 }
 
 .accessibility.public::after {
-    content: '🌍';
+	content: "🌍";
 }
 
 .accessibility.private::after,
+.accessibility.subscribed::after,
+.accessibility.unsubscribed::after,
 .accessibility.public::after {
-    font-size: 0.7em;
-    margin: 5px;
+	font-size: 0.7em;
+	margin: 5px;
 }
 
 .cardContainer:hover {
-    background: linear-gradient(0deg, #0003, #fff2);
-    box-shadow: inset var(--primary-color) 0 -3px;
+	background: linear-gradient(0deg, #0003, #fff2);
+	box-shadow: inset var(--primary-color) 0 -3px;
 }
 
 .cardContainer:active:not(:has(button:active)) {
-    background-color: rgba(var(--primary-color-rgb), 0.25);
+	background-color: rgba(var(--primary-color-rgb), 0.25);
 }
 
-:global([data-theme='dark']) .cardContainer:active:not(:has(button:active)) {
-    background-color: rgba(var(--primary-color-rgb), 0.5);
+:global([data-theme="dark"]) .cardContainer:active:not(:has(button:active)) {
+	background-color: rgba(var(--primary-color-rgb), 0.5);
 }
 
 .propertiesBtn,
 .notesBtn {
-    width: 2rem;
-    height: 2rem;
-    padding: 0;
-    border: 1px solid var(--text-color);
-    margin: 0 0.2rem;
-    box-sizing: content-box;
+	width: 2rem;
+	height: 2rem;
+	padding: 0;
+	border: 1px solid var(--text-color);
+	margin: 0 0.2rem;
+	box-sizing: content-box;
 }
 
 .cardTrainBtn {
-    padding: 0;
-    height: 30px;
-    width: 100%;
+	padding: 0;
+	height: 30px;
+	width: 100%;
 }
 
 .optionsContainer {
-    display: flex;
+	display: flex;
 }
 
 .cardHeader {
-    width: 100%;
-    font-size: 1.1em;
-    display: flex;
-    justify-content: space-between;
+	width: 100%;
+	font-size: 1.1em;
+	display: flex;
+	justify-content: space-between;
 }
 
 .title {
-    font-weight: bold;
-    white-space: nowrap;
+	font-weight: bold;
+	white-space: nowrap;
 }
 
 .accessibility {
-    font-size: 0.9em;
-    transform: translate(0, -10px);
-    color: #888;
+	font-size: 0.9em;
+	transform: translate(0, -10px);
+	color: #888;
 }
 
 .cardTitle {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	align-items: start;
+	overflow: hidden;
 }
 
 .cardContent {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
-    justify-content: start;
+	display: flex;
+	flex-direction: column;
+	align-items: start;
+	justify-content: start;
 }
 
 .progress {
-    accent-color: var(--primary-color);
+	accent-color: var(--primary-color);
 }
 
-.progress[value='100'] {
-    accent-color: var(--secondary-color);
+.progress[value="100"] {
+	accent-color: var(--secondary-color);
 }
 
 .dictionaryData {
-    display: flex;
-    flex-direction: column;
-    width: 100%;
+	display: flex;
+	flex-direction: column;
+	width: 100%;
 }
 
 .row {
-    text-align: left;
-    display: grid;
-    grid-template-columns: 80px 1fr;
+	text-align: left;
+	display: grid;
+	grid-template-columns: 80px 1fr;
 }
 
 .row :first-child {
-    font-weight: bold;
+	font-weight: bold;
 }

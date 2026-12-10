@@ -9,6 +9,7 @@ namespace DAL.DTO.Dictionary
         public required string Name { get; set; }
         public Languages? TargetLanguage { get; set; }
         public required bool IsPublic { get; set; }
+        public bool? IsSubscribed { get; set; }
         public required long Created { get; set; }
         public required long Updated { get; set; }
         public required int Progress { get; set; }

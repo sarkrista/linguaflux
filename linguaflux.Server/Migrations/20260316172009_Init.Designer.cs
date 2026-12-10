@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace linguaflux.Server.Migrations
 {
     [DbContext(typeof(AppIdentityDbContext))]
-    [Migration("20260214195134_Init")]
+    [Migration("20260316172009_Init")]
     partial class Init
     {
         /// <inheritdoc />

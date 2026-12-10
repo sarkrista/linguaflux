@@ -1,0 +1,14 @@
+.container {
+	width: 100vw;
+	height: 75vh;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	font-size: 3em;
+	align-items: center;
+}
+
+.container a {
+	font-size: 0.5em;
+	text-decoration: underline;
+}

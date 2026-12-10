@@ -1,9 +1,9 @@
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import usePopupMessages from '@/hooks/usePopupMessages';
-import { useAuth } from '@/hooks/useAuth';
-import '../App.css';
-import { PopupStatus } from '@/types/popup';
-import { showError } from '@/utils/errorUtils';
+import { Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import usePopupMessages from "@/hooks/usePopupMessages";
+import "../App.css";
+import { PopupStatus } from "@/types/popup";
+import { showError } from "@/utils/errorUtils";
 
 function PublicRoute() {
     const auth = useAuth();
@@ -17,16 +17,15 @@ function PublicRoute() {
     try {
         if (auth.isAuth) {
             if (!location.state?.fromRouteGuard) {
-                pMsgs('You are already logged in!', PopupStatus.Error);
+                pMsgs("You are already logged in!", PopupStatus.Error);
             }
 
-            navigate('/dictionaries', {
+            navigate("/dictionaries", {
                 replace: true,
-                state: { fromRouteGuard: true }
+                state: { fromRouteGuard: true },
             });
         }
-    }
-    catch (err) {
+    } catch (err) {
         showError(err, pMsgs);
     }
 

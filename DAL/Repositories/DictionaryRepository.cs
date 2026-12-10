@@ -2,6 +2,7 @@
 using AutoMapper.QueryableExtensions;
 using DAL.DTO.Dictionary;
 using DAL.Models;
+using DAL.Models.Domain;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.EntityFrameworkCore;
 
@@ -47,8 +48,17 @@ namespace DAL.Repositories
             string userId, int page, int size,
             CancellationToken cancellationToken)
         {
-            return await _context.Dictionaries
-                .Where(d => d.AuthorId == userId)
+            var ownDictionaries = _context.Dictionaries
+                .Where(d => d.AuthorId == userId);
+
+            var subscribedDictionaries = _context.UserDictionarySubscriptions
+                .Where(s => s.UserId == userId)
+                .Select(s => s.Dictionary);
+
+            var allDictionaries = ownDictionaries
+                .Union(subscribedDictionaries);
+
+            return await allDictionaries
                 .Skip((page - 1) * size)
                 .Take(size)
                 .ProjectTo<GetDictionaryDto>(_mapper.ConfigurationProvider)
@@ -59,7 +69,23 @@ namespace DAL.Repositories
             string userId,
             CancellationToken cancellationToken)
         {
-            return await _context.Dictionaries
+            //return await _context.Dictionaries
+            //	.Where(d => d.AuthorId == userId)
+            //	.ProjectTo<GetDictionaryDto>(_mapper.ConfigurationProvider)
+            //	.ToListAsync(cancellationToken);
+
+
+            var ownDictionaries = _context.Dictionaries
+                .Where(d => d.AuthorId == userId);
+
+            var subscribedDictionaries = _context.UserDictionarySubscriptions
+                .Where(s => s.UserId == userId)
+                .Select(s => s.Dictionary);
+
+            var allDictionaries = ownDictionaries
+                .Union(subscribedDictionaries);
+
+            return await allDictionaries
                 .Where(d => d.AuthorId == userId)
                 .ProjectTo<GetDictionaryDto>(_mapper.ConfigurationProvider)
                 .ToListAsync(cancellationToken);
@@ -75,18 +101,38 @@ namespace DAL.Repositories
         }
 
         public async Task<List<GetDictionaryDto>> GetPublicDictionariesAsync(
-            int page, int size,
+            string userId,
             CancellationToken cancellationToken)
+        {
+            var query = _context.Dictionaries
+                .Where(d => d.IsPublic)
+                .Select(d => new
+                {
+                    Dictionary = d,
+                    Subscribed = d.UserDictionarySubscriptions
+                                .Any(s => s.UserId == userId)
+                });
+
+            var result = await query
+                .ProjectTo<GetDictionaryDto>(_mapper.ConfigurationProvider,
+                    new { IsSubscribed = true })
+                .ToListAsync(cancellationToken);
+
+            return result;
+        }
+
+        public async Task<List<GetDictionaryDto>> GetPublicDictionariesAsync(
+            int page, int size)
         {
             return _context.Dictionaries
                 .Where(d => d.IsPublic == true)
                 .ProjectTo<GetDictionaryDto>(_mapper.ConfigurationProvider)
-                .Skip((page * size) - 1)
+                .Skip((page - 1) * size)
                 .Take(size)
                 .ToList();
         }
 
-        public async Task<int> GetCountOfPublicDictionaries(CancellationToken cancellationToken)
+        public async Task<int> GetCountOfPublicDictionariesAsync(CancellationToken cancellationToken)
         {
             return await _context.Dictionaries
                 .Where(d => d.IsPublic)
@@ -94,7 +140,7 @@ namespace DAL.Repositories
                 .CountAsync(cancellationToken);
         }
 
-        public async Task<int> GetCountOfDictionaries(
+        public async Task<int> GetCountOfDictionariesAsync(
             string userId,
             CancellationToken cancellationToken)
         {
@@ -121,6 +167,38 @@ namespace DAL.Repositories
             await _context.SaveChangesAsync(cancellationToken);
             return entity;
         }
+
+        public async Task<bool> SubscribeOnDictionaryAsync(
+            int id, string userId, CancellationToken cancellationToken)
+        {
+            await _context.UserDictionarySubscriptions
+                .AddAsync(new DAL.Models.UserDictionarySubscription()
+                {
+                    UserId = userId,
+                    DictionaryId = id
+                });
+
+            return await _context.SaveChangesAsync(cancellationToken) > 0;
+        }
+
+        public async Task<bool> UnsubscribeFromDictionaryAsync(
+            int id, string userId, CancellationToken cancellationToken)
+        {
+            var record = await _context.UserDictionarySubscriptions
+                .FindAsync(userId, id);
+
+            if (record != null)
+                _context.UserDictionarySubscriptions.Remove(record);
+
+            return await _context.SaveChangesAsync(cancellationToken) > 0;
+        }
+
+        public async Task<int> GetSubscribersCountAsync(
+            int id, CancellationToken cancellationToken)
+        {
+            return await _context.UserDictionarySubscriptions
+                .CountAsync(s => s.DictionaryId == id);
+        }
         #endregion
 
         #region Terms
@@ -144,12 +222,11 @@ namespace DAL.Repositories
             return await _context.Dictionaries
                 .Where(d => d.AuthorId == userId && d.Id == dictionaryId)
                 .Select(d => d.Notes)
-                .FirstAsync();
+                .FirstAsync(cancellationToken);
         }
 
         public async Task SetNotesAsync(
-            string userId, int dictionaryId, PutNotesDto dto,
-            CancellationToken cancellationToken)
+            string userId, int dictionaryId, PutNotesDto dto)
         {
             var notes = _context.Notes
                 .FirstOrDefault(n => n.UserId == userId && n.DictionaryId == dictionaryId);

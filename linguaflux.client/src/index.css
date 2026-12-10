@@ -1,131 +1,132 @@
 :root {
-    color-scheme: light dark;
+	color-scheme: light dark;
 
-    --bg-color: hsl(0, 0%, 80%);
-    --text-color: hsl(0, 0%, 20%);
-    --primary-color: hsl(336, 100%, 50%);
-    --primary-color-rgb: 255, 0, 102;
-    --secondary-color: hsl(120, 100%, 70%);
-    --disabled-color: #333;
+	--bg-color: hsl(0, 0%, 80%);
+	--text-color: hsl(0, 0%, 20%);
+	--primary-color: hsl(336, 100%, 50%);
+	--primary-color-rgb: 255, 0, 102;
+	--secondary-color: hsl(120, 100%, 70%);
+	--disabled-color: #333;
 
-    font-synthesis: none;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+	font-synthesis: none;
+	text-rendering: optimizeLegibility;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
 }
 
-[data-theme='dark'] {
-    --bg-color: hsl(0, 0%, 14%);
-    --text-color: hsl(0, 0%, 87%);
+[data-theme="dark"] {
+	--bg-color: hsl(0, 0%, 14%);
+	--text-color: hsl(0, 0%, 87%);
 }
 
 * {
-    font-family: Consolas, system-ui, Avenir, Helvetica, Arial, sans-serif;
-    line-height: 1.5;
-    font-weight: 400;
+	font-family: Consolas, system-ui, Avenir, Helvetica, Arial, sans-serif;
+	line-height: 1.5;
+	font-weight: 400;
 }
 
 *,
 *::before,
 *::after {
-    box-sizing: border-box;
+	box-sizing: border-box;
 }
 
 ::selection {
-    background-color: var(--text-color);
-    color: var(--primary-color);
+	background-color: var(--text-color);
+	color: var(--primary-color);
 }
 
 #root {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 }
 
 html,
 body,
 #root {
-    width: 100%;
-    padding: 0 !important;
-    margin: 0;
-    background-color: var(--bg-color);
-    color: var(--text-color);
+	width: 100%;
+	padding: 0 !important;
+	margin: 0;
+	background-color: var(--bg-color);
+	color: var(--text-color);
 }
 
 a {
-    color: var(--primary-color);
-    text-decoration: underline;
-    cursor: pointer;
+	color: var(--primary-color);
+	text-decoration: underline;
+	cursor: pointer;
 }
 
 a:hover {
-    color: var(--text-color);
-    text-decoration: none;
+	color: var(--text-color);
+	text-decoration: none;
 }
 
 a:visited {
-    color: #a6b;
+	color: #a6b;
 }
 
 button {
-    font-size: 1em;
-    background-color: #0000;
-    border: 1px solid var(--text-color);
-    color: var(--text-color);
-    min-width: 20px;
-    min-height: 20px;
-    padding: 0.5em 1em;
+	font-size: 1em;
+	background-color: #0000;
+	border: 1px solid var(--text-color);
+	color: var(--text-color);
+	min-width: 20px;
+	min-height: 20px;
+	padding: 0.5em 1em;
 }
 
 button:hover {
-    background-color: #8884;
+	background-color: #8884;
 }
 
 button:active {
-    background-color: #0002;
+	background-color: #0002;
 }
 
 button:disabled {
-    background-color: #aaa;
-    color: #555;
+	background-color: #aaa;
+	border-color: #555;
+	color: #555;
 }
 
-html[data-theme='dark'] button:disabled {
-    background-color: #555;
-    color: #aaa;
+html[data-theme="dark"] button:disabled {
+	background-color: #555;
+	color: #aaa;
 }
 
 input,
 select,
 textarea {
-    font-size: 1em;
-    outline: none;
-    padding: 0.5em;
-    border: none;
-    border-bottom: 1px solid var(--primary-color);
-    color: var(--text-color);
+	font-size: 1em;
+	outline: none;
+	padding: 0.5em;
+	border: none;
+	border-bottom: 1px solid var(--primary-color);
+	color: var(--text-color);
 }
 
 select {
-    background-color: #c3bebe;
+	background-color: #c3bebe;
 }
 
-[data-theme='dark'] select {
-    background-color: #231a1a;
+[data-theme="dark"] select {
+	background-color: #231a1a;
 }
 
 option {
-    background-color: var(--bg-color);
+	background-color: var(--bg-color);
 }
 
 textarea {
-    border: 1px solid var(--text-color);
+	border: 1px solid var(--text-color);
 }
 
 select:disabled {
-    border-color: var(--disabled-color);
+	border-color: var(--disabled-color);
 }
 
-input[type='checkbox'] {
-    accent-color: var(--primary-color);
+input[type="checkbox"] {
+	accent-color: var(--primary-color);
 }
